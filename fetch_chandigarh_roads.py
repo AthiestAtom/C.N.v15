@@ -1,5 +1,3 @@
-```python
-#!/usr/bin/env python3
 """
 Fetch and convert Chandigarh OpenStreetMap roads into auditable GeoJSON.
 
@@ -378,4 +376,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-```
