@@ -94,7 +94,20 @@ simulationButton.addEventListener("click", async () => {
         },
       }),
     });
-    simulationNode.textContent = JSON.stringify(await response.json(), null, 2);
+    const submitted = await response.json();
+    simulationNode.textContent = JSON.stringify(submitted, null, 2);
+    if (response.ok && submitted.job_id) {
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const statusResponse = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}${submitted.status_url}`, {
+          headers: { Accept: "application/json", "X-API-Key": apiKey },
+          cache: "no-store",
+        });
+        const status = await statusResponse.json();
+        simulationNode.textContent = JSON.stringify(status, null, 2);
+        if (["completed", "failed"].includes(status.status)) break;
+      }
+    }
   } catch (error) {
     simulationNode.textContent = `Simulation request failed: ${String(error)}`;
   } finally {
