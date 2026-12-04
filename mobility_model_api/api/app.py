@@ -1,6 +1,7 @@
 import logging
 import os
 import secrets
+import sys
 import subprocess
 import threading
 import uuid
@@ -87,7 +88,7 @@ def _run_job(job_id: str, payload: MobilityModelInput) -> None:
         if MODEL_BIN_PATH.exists() and MODEL_BIN_PATH.is_file():
             command = [str(MODEL_BIN_PATH.absolute()), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
         elif USE_PROTOTYPE_MODEL:
-            command = [os.getenv("PYTHON", "python"), os.getenv("PROTOTYPE_MODEL_PATH", "/app/prototype_simulator.py"), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
+            command = [os.getenv("PYTHON", sys.executable), os.getenv("PROTOTYPE_MODEL_PATH", "/app/prototype_simulator.py"), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
         else:
             raise FileNotFoundError(f"Mobility model binary not available at {MODEL_BIN_PATH}")
         if payload.create_trajectories:
@@ -95,7 +96,8 @@ def _run_job(job_id: str, payload: MobilityModelInput) -> None:
         output_path.mkdir(parents=True, exist_ok=True)
         proc = subprocess.run(command, capture_output=True, text=True, timeout=MODEL_TIMEOUT_SECONDS)
         if proc.returncode:
-            raise RuntimeError(f"Model exited with code {proc.returncode}")
+            detail = (proc.stderr or proc.stdout or "").strip()[-1000:]
+            raise RuntimeError(f"Model exited with code {proc.returncode}: {detail}")
         _set_job(job_id, status="completed", result=_summarize_result(output_path), output_path=str(output_path))
     except subprocess.TimeoutExpired:
         _set_job(job_id, status="failed", error=f"Model exceeded {MODEL_TIMEOUT_SECONDS} seconds.")
