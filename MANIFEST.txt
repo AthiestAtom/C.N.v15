@@ -3,6 +3,15 @@ CITYNEXUS Mobility Model for Chandigarh v15 – Extract Manifest
 ================================================================================
 
 Source: DestinE_ESA_CityNexus-main.zip (Original ESA repository)
+
+CURRENT PROJECT STATUS
+======================
+
+This repository is an independent Chandigarh research integration prototype.
+The frontend is public on GitHub Pages and the API is deployed on Render, but
+the provider-controlled CITYNEXUS model executable is not included. DestinE has
+confirmed that CITYNEXUS models and core functionality are not open source or
+portable by design. No genuine CITYNEXUS simulation result is claimed here.
 Extracted: 2026-10-06
 Destination: /mnt/user-data/outputs/
 
@@ -235,3 +244,4 @@ Timeline to Live (v15): 1-2 days once binary + Chandigarh data sourced
 ================================================================================
 End of Manifest
 ================================================================================
+
