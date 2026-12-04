@@ -29,7 +29,10 @@ def load_result_zip(result_path: Path, type_loader: Callable[[IO[bytes]], T]) ->
     :return: The converted result file. The type depends on the return type of the type_loader.
     """
     with zipfile.ZipFile(result_path, "r") as zip_file:
-        result_file = zip_file.namelist()[0]
+        result_files = [name for name in zip_file.namelist() if not name.endswith("/")]
+        if not result_files:
+            raise ValueError(f"Result archive is empty: {result_path}")
+        result_file = result_files[0]
         with zip_file.open(result_file) as unzipped_file:
             return type_loader(unzipped_file)
 
@@ -109,7 +112,7 @@ def get_target_area(gdf: GeoDataFrame, target_area: TargetAreaType) -> GeoDataFr
         target_geometry = Polygon(target_area)
 
     logging.info(f"Filter target area using {target_geometry}")
-    return gdf[gdf.geometry.within(target_geometry)].copy()
+    return gdf[gdf.geometry.intersects(target_geometry)].copy()
 
 
 def filter_time_slot(result_file: GeoDataFrame, day_type: str, time_slot: int) -> GeoDataFrame:
@@ -151,3 +154,4 @@ def derive_output_path(simulation_id: SimulationID, is_xai: bool = False):
     if is_xai:
         output_path /= "xai"
     return output_path
+
