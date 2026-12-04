@@ -12,7 +12,7 @@ the genuine `run_mobility_model` executable remains unavailable.
 ## Fetch a real road-network snapshot
 Run from the repository root:
 ```bash
-python scripts/fetch_chandigarh_roads.py
+python fetch_chandigarh_roads.py
 ```
 It queries OpenStreetMap's Overpass API for administrative areas named Chandigarh
 and their highway ways, then saves the raw response and retrieval metadata under
