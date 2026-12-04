@@ -105,11 +105,21 @@ pre {
 
 @media (min-width: 900px) {
   main {
-    padding: 2.25rem;
+    max-width: none;
+    margin: 0;
+    padding: 2.25rem 52vw 2.25rem 2.25rem;
+    border-radius: 0;
+    min-height: 100vh;
   }
 
   #chandigarh-map {
-    height: 560px;
+    position: fixed;
+    z-index: 5;
+    top: 2rem;
+    right: 2rem;
+    width: calc(48vw - 2rem);
+    height: calc(100vh - 4rem);
+    margin: 0;
   }
 
   .kpi-grid {
