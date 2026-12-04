@@ -400,3 +400,6 @@ Workflow for build/test/publish to GHCR:
 3. Provide `run_mobility_model` executable on that host/container image path and set `MODEL_BIN_PATH` if different.
 4. Set `web/config.js` `apiBaseUrl` to the deployed backend URL.
 
+
+
+<!-- GitHub Pages deployment retry trigger -->
