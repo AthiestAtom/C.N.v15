@@ -1,4 +1,10 @@
-# v15 Integration Checklist – Genuine CITYNEXUS Model I/O
+# v15 Integration Checklist – Research Integration Status
+
+> **Deployment status:** Frontend: live on GitHub Pages. API: live on Render.
+> Model execution: blocked pending authorized provider access. The core
+> CITYNEXUS model is not open source or portable by design, so the binary cannot
+> be sourced from this repository. Do not present placeholder or synthetic data
+> as CITYNEXUS output.
 
 ## ✅ What You Have Now
 
@@ -188,3 +194,4 @@ Total: ~37 KB (minimal, pure Python I/O)
 ---
 
 **Status: Ready for integration. Waiting on binary. 🔄**
+
