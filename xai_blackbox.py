@@ -125,13 +125,13 @@ def calculate_impact(xai_records: list[XAIRecord]) -> dict[str, float]:
     """
     attribute_values = [rec.xai_value_sum for rec in xai_records]
     attribute_value_mean_diff = np.mean(attribute_values) - attribute_values
-    attribute_values_mean_diff_norm_ind = [
-        2 * (x - min(attribute_value_mean_diff)) / (max(attribute_value_mean_diff) - min(attribute_value_mean_diff)) - 1
-        for x in attribute_value_mean_diff
-    ]
     max_abs_val = max(attribute_value_mean_diff, key=abs)
-    attribute_value_mean_diff_norm = [float(x / max_abs_val) for x in attribute_value_mean_diff]
+    if max_abs_val == 0:
+        attribute_value_mean_diff_norm = [0.0 for _ in attribute_value_mean_diff]
+    else:
+        attribute_value_mean_diff_norm = [float(x / max_abs_val) for x in attribute_value_mean_diff]
 
     road_ids = [rec.road_id for rec in xai_records]
     road_id_to_impact = dict(zip(road_ids, attribute_value_mean_diff_norm))
     return road_id_to_impact
+
