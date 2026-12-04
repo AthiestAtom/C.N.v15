@@ -2,6 +2,8 @@ const configuredBaseUrl = (window.CITYNEXUS_CONFIG?.apiBaseUrl || "").trim();
 const apiBaseLabel = document.getElementById("api-base");
 const resultNode = document.getElementById("health-result");
 const healthButton = document.getElementById("health-check");
+const simulationButton = document.getElementById("simulate");
+const simulationNode = document.getElementById("simulation-result");
 
 apiBaseLabel.textContent = configuredBaseUrl
   ? `Backend API base URL: ${configuredBaseUrl}`
@@ -60,3 +62,34 @@ healthButton.addEventListener("click", async () => {
     healthButton.disabled = false;
   }
 });
+
+simulationButton.addEventListener("click", async () => {
+  const apiKey = document.getElementById("api-key").value.trim();
+  const userId = document.getElementById("user-id").value.trim();
+  const predictionId = document.getElementById("prediction-id").value.trim();
+  if (!configuredBaseUrl || !apiKey || !userId || !predictionId) {
+    simulationNode.textContent = "Provide the API URL, API key, user ID, and prediction ID.";
+    return;
+  }
+  simulationButton.disabled = true;
+  try {
+    const response = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}/simulate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
+      body: JSON.stringify({
+        simulation_id: { user_id: userId, prediction_id: predictionId },
+        mobility_model_input: {
+          road_network: {},
+          grid: {},
+          scenario: { "day type": ["weekday"], "time slots": [9] },
+        },
+      }),
+    });
+    simulationNode.textContent = JSON.stringify(await response.json(), null, 2);
+  } catch (error) {
+    simulationNode.textContent = `Simulation request failed: ${String(error)}`;
+  } finally {
+    simulationButton.disabled = false;
+  }
+});
+
