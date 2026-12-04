@@ -21,6 +21,7 @@ app.add_middleware(
 )
 MODEL_BIN_PATH = Path(os.getenv("MODEL_BIN_PATH", "/run_mobility_model"))
 MODEL_OUTPUT_BASE_PATH = Path(os.getenv("MODEL_OUTPUT_BASE_PATH", "/model_output"))
+MODEL_TIMEOUT_SECONDS = int(os.getenv("MODEL_TIMEOUT_SECONDS", "1800"))
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
@@ -40,6 +41,24 @@ def _binary_available() -> bool:
     return MODEL_BIN_PATH.exists() and MODEL_BIN_PATH.is_file()
 
 
+def _validate_model_input(model_input: dict) -> None:
+    required = {"road_network", "grid", "scenario"}
+    missing = sorted(required.difference(model_input))
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail=f"mobility_model_input is missing required sections: {', '.join(missing)}",
+        )
+    if not all(isinstance(model_input[name], dict) for name in required):
+        raise HTTPException(status_code=422, detail="road_network, grid, and scenario must be objects.")
+    missing_scenario = sorted({"day type", "time slots"}.difference(model_input["scenario"]))
+    if missing_scenario:
+        raise HTTPException(
+            status_code=422,
+            detail=f"scenario is missing required fields: {', '.join(missing_scenario)}",
+        )
+
+
 @app.get("/health")
 def health() -> dict:
     binary_available = _binary_available()
@@ -56,6 +75,10 @@ def simulate(
     payload: MobilityModelInput,
     _: None = Depends(require_api_key),
 ) -> dict:
+    if payload.flood_model_input:
+        raise HTTPException(status_code=501, detail="Flood-model input is not implemented by this API.")
+    if payload.xai_input is not None:
+        raise HTTPException(status_code=501, detail="XAI simulation requests are not implemented by this API.")
     if not _binary_available():
         raise HTTPException(
             status_code=503,
@@ -65,6 +88,7 @@ def simulate(
             ),
         )
 
+    _validate_model_input(payload.mobility_model_input)
     input_file = derive_input_file_path(payload.simulation_id)
     output_path = (
         MODEL_OUTPUT_BASE_PATH
@@ -83,7 +107,13 @@ def simulate(
     if payload.create_trajectories:
         run_cmd += ["--return-od", "true"]
     output_path.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.run(run_cmd, capture_output=True)
+    try:
+        proc = subprocess.run(run_cmd, capture_output=True, text=True, timeout=MODEL_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            status_code=504,
+            detail=f"Mobility model exceeded the {MODEL_TIMEOUT_SECONDS}-second timeout.",
+        ) from exc
     return_code = proc.returncode
     status = "completed" if return_code == 0 else "failed"
     return {
@@ -92,6 +122,7 @@ def simulate(
         "return_code": return_code,
         "input_file": str(input_file),
         "output_path": str(output_path),
+        "stderr": proc.stderr[-4000:] if proc.stderr else "",
     }
 
 
@@ -99,3 +130,4 @@ def run() -> None:
     host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", "8000"))
     uvicorn.run("mobility_model_api.api.app:app", host=host, port=port, reload=False)
+
