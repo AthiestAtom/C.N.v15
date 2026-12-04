@@ -11,6 +11,21 @@ const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
+let mapInstance;
+let roadLayer;
+
+function drawRoadNetwork(roads) {
+  if (!mapInstance || !roads || typeof roads !== "object") return;
+  if (roadLayer) roadLayer.clearLayers();
+  roadLayer = L.layerGroup().addTo(mapInstance);
+  for (const road of Object.values(roads)) {
+    const geometry = road?.geometry;
+    if (!Array.isArray(geometry) || geometry.length < 2) continue;
+    L.polyline(geometry, { color: road.closed ? "#dc2626" : "#2563eb", weight: 2, opacity: 0.65 })
+      .bindTooltip(road.name || road.highway || "OSM road")
+      .addTo(roadLayer);
+  }
+}
 
 function renderResultDashboard(job) {
   if (!resultsDashboard || !job?.result) return;
@@ -45,6 +60,7 @@ if (inputPreset) {
     document.getElementById("grid-data").value = JSON.stringify({
       "landran_sector_93": { "area_name": "Landran / Sector 93", "population": null, "landuse": null, "pois": null }
     }, null, 2);
+    drawRoadNetwork(JSON.parse(document.getElementById("road-network").value));
     simulationNode.textContent = "Loaded Landran / Sector 93 prototype dataset.";
   });
   if (inputPreset.value) inputPreset.dispatchEvent(new Event("change"));
@@ -61,6 +77,7 @@ if (roadFile) {
         throw new Error("Expected an object containing road features.");
       }
       document.getElementById("road-network").value = JSON.stringify(roads);
+      drawRoadNetwork(roads);
       simulationNode.textContent = `Loaded ${Object.keys(roads).length} road features from ${file.name}.`;
     } catch (error) {
       simulationNode.textContent = `Road file could not be loaded: ${String(error)}`;
@@ -70,6 +87,7 @@ if (roadFile) {
 
 if (window.L && document.getElementById("chandigarh-map")) {
   const map = L.map("chandigarh-map").setView([30.7333, 76.7794], 12);
+  mapInstance = map;
   let userMarker;
   let userRadius;
   let locationWatch;
@@ -78,6 +96,7 @@ if (window.L && document.getElementById("chandigarh-map")) {
     attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
   L.marker([30.7333, 76.7794]).addTo(map).bindPopup("Chandigarh").openPopup();
+  try { drawRoadNetwork(JSON.parse(document.getElementById("road-network")?.value || "{}")); } catch {}
   if (locateButton) {
     locateButton.addEventListener("click", () => {
       if (!navigator.geolocation) {
