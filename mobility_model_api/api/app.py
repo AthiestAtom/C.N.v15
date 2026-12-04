@@ -1,4 +1,5 @@
 import logging
+import json
 import os
 import secrets
 import sys
@@ -66,6 +67,9 @@ def _set_job(job_id: str, **values: Any) -> None:
 
 
 def _summarize_result(output_path: Path) -> dict[str, Any] | None:
+    prototype_file = output_path / "prototype_kpis.json"
+    if prototype_file.exists():
+        return json.loads(prototype_file.read_text(encoding="utf-8"))
     zips = list(output_path.glob("*.zip"))
     if not zips:
         return None
