@@ -15,6 +15,7 @@ const mapLiveStatus = document.getElementById("map-live-status");
 let mapInstance;
 let roadLayer;
 let allRoads = {};
+let currentLocation = null;
 
 function distanceKm(a, b) {
   const rad = Math.PI / 180;
@@ -49,6 +50,14 @@ function nearbyRoadCount(roads, centre) {
     const geometry = road?.geometry;
     return Array.isArray(geometry) && geometry.length > 1 && distanceKm(centre, geometry[Math.floor(geometry.length / 2)]) <= 5;
   }).length;
+}
+
+function roadsWithinRadius(roads, centre, radiusKm = 5) {
+  if (!centre) return roads;
+  return Object.fromEntries(Object.entries(roads).filter(([, road]) => {
+    const geometry = road?.geometry;
+    return Array.isArray(geometry) && geometry.length > 1 && distanceKm(centre, geometry[Math.floor(geometry.length / 2)]) <= radiusKm;
+  }));
 }
 
 function renderResultDashboard(job) {
@@ -132,6 +141,7 @@ if (window.L && document.getElementById("chandigarh-map")) {
       const updateLocation = (position) => {
           const { latitude, longitude, accuracy } = position.coords;
           const point = [latitude, longitude];
+          currentLocation = { latitude, longitude, accuracy };
           map.setView(point, 13);
           if (userMarker) userMarker.setLatLng(point);
           else userMarker = L.marker(point).addTo(map).bindPopup("You are here");
@@ -221,7 +231,7 @@ simulationButton.addEventListener("click", async () => {
   let roadNetwork;
   let gridData;
   try {
-    roadNetwork = JSON.parse(document.getElementById("road-network").value || "{}");
+    roadNetwork = roadsWithinRadius(JSON.parse(document.getElementById("road-network").value || "{}"), currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
     gridData = JSON.parse(document.getElementById("grid-data").value || "{}");
   } catch {
     simulationNode.textContent = "Road network and grid must contain valid JSON.";
@@ -233,12 +243,9 @@ simulationButton.addEventListener("click", async () => {
   }
   simulationButton.disabled = true;
   try {
-    const scenarioChoice = document.getElementById("scenario-preset")?.value || "weekday-09";
-    const [dayType, hour] = scenarioChoice === "weekend-12"
-      ? ["weekend", 12]
-      : scenarioChoice === "weekday-18"
-        ? ["weekday", 18]
-        : ["weekday", 9];
+    const now = new Date();
+    const dayType = [0, 6].includes(now.getDay()) ? "weekend" : "weekday";
+    const hour = now.getHours();
     const response = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}/simulate`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
@@ -248,6 +255,7 @@ simulationButton.addEventListener("click", async () => {
           road_network: roadNetwork,
           grid: gridData,
           scenario: { "day type": [dayType], "time slots": [hour] },
+          device_location: currentLocation,
         },
       }),
     });
