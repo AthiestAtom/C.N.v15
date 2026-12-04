@@ -340,6 +340,8 @@ Environment variables:
 - `MODEL_INPUT_BASE_PATH` (default `/model_input`)
 - `MODEL_OUTPUT_BASE_PATH` (default `/model_output`)
 - `MODEL_TIMEOUT_SECONDS` (default `1800`)
+- `MAX_CONCURRENT_JOBS` (default `1`)
+- `CORS_ORIGINS` (default `*`; set this to the Pages origin for a restricted deployment)
 - `MODEL_BIN_PATH` (default `/run_mobility_model`)
 - `CITYNEXUS_API_KEY` (required to enable `POST /simulate`; no default)
 - `HOST` (default `0.0.0.0`)
@@ -363,7 +365,13 @@ curl -H "X-API-Key: $CITYNEXUS_API_KEY" \
 
 Do not put `CITYNEXUS_API_KEY` in `web/config.js` or other static frontend
 assets; visitors can read any key shipped to the browser. The current web page
-only checks the public `/health` endpoint.
+accepts a runtime-entered key for an explicit simulation request, but it does
+not store the key. The public `/health` endpoint does not require a key.
+
+`POST /simulate` returns a queued `job_id` with HTTP 202. Poll
+`GET /simulate/{job_id}` with the same header to receive `queued`, `running`,
+`completed`, or `failed` status. Results are summarized only when a genuine
+model result ZIP exists; no fallback or synthetic KPI generator is included.
 
 Container assets:
 
