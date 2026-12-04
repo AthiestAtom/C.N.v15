@@ -18,6 +18,13 @@
       <button id="locate-device" type="button">Use my device location</button>
       <p id="location-result">Location not requested.</p>
       <div id="chandigarh-map" aria-label="Map of Chandigarh"></div>
+      <div id="map-legend" aria-label="Map result legend">
+        <strong>Map analysis</strong>
+        <span><i class="legend-swatch slow"></i> lower tagged speed</span>
+        <span><i class="legend-swatch medium"></i> medium tagged speed</span>
+        <span><i class="legend-swatch fast"></i> higher tagged speed</span>
+        <span><i class="legend-swatch closed"></i> closed road</span>
+      </div>
       <p id="map-live-status">Map tracking is off.</p>
       <h2>Simulation request</h2>
       <p>Enter your Render API key at runtime. It is not stored in this page.</p>
@@ -54,7 +61,7 @@
     </main>
     <script src="./config.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="./app.js?v=20261204-autotrack1"></script>
+    <script src="./app.js?v=20261204-mapmetrics1"></script>
   </body>
 </html>
 
