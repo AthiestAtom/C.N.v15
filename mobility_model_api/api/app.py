@@ -48,6 +48,8 @@ def _validate_model_input(model_input: dict[str, Any]) -> None:
         raise HTTPException(status_code=422, detail=f"Missing model sections: {', '.join(missing)}")
     if not all(isinstance(model_input[name], dict) for name in required):
         raise HTTPException(status_code=422, detail="road_network, grid, and scenario must be objects.")
+    if not model_input["road_network"]:
+        raise HTTPException(status_code=422, detail="road_network must contain acquired road features.")
     scenario = model_input["scenario"]
     missing_scenario = sorted({"day type", "time slots"}.difference(scenario))
     if missing_scenario:
