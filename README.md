@@ -1,4 +1,19 @@
-# Chandigarh CityNexus v15 – Genuine CITYNEXUS Model I/O Integration
+# Chandigarh CityNexus v15 – Research Integration Prototype
+
+> **Current status (December 2026):** The public frontend is deployed at
+> [athiestatom.github.io/C.N.v15](https://athiestatom.github.io/C.N.v15/) and the
+> API is live on Render at
+> [citynexus-mobility-api.onrender.com](https://citynexus-mobility-api.onrender.com/health).
+> The API is an integration shell: the provider-controlled `run_mobility_model`
+> executable is not included, and DestinE has confirmed that CITYNEXUS models and
+> core functionality are not open source or portable by design. No genuine
+> CITYNEXUS simulation results are currently produced by this repository.
+
+This is an independent academic research and proof-of-concept project for
+Chandigarh, with potential intellectual-property evaluation. It was previously
+registered with HackCulture under registration ID `6ac3de640037f69fb28e2324`.
+That event has ended; this repository is not presented as a government-funded
+deployment or as an official DestinE service.
 
 **Status:** ✅ Ready to integrate | ⏳ Waiting on: `run_mobility_model` binary
 
@@ -325,8 +340,29 @@ Environment variables:
 - `MODEL_INPUT_BASE_PATH` (default `/model_input`)
 - `MODEL_OUTPUT_BASE_PATH` (default `/model_output`)
 - `MODEL_BIN_PATH` (default `/run_mobility_model`)
+- `CITYNEXUS_API_KEY` (required to enable `POST /simulate`; no default)
 - `HOST` (default `0.0.0.0`)
 - `PORT` (default `8000`)
+
+### API key for simulations
+
+`POST /simulate` requires the `X-API-Key` request header. Configure
+`CITYNEXUS_API_KEY` as a secret environment variable on the backend host. The
+endpoint fails closed with HTTP 503 when the server key is unset, and returns
+HTTP 401 when a request omits or supplies the wrong key. `GET /health` remains
+public for health checks.
+
+Send the key from a trusted client, for example:
+
+```bash
+curl -H "X-API-Key: $CITYNEXUS_API_KEY" \
+  -H "Content-Type: application/json" \\
+  -d @request.json https://your-backend.example.com/simulate
+```
+
+Do not put `CITYNEXUS_API_KEY` in `web/config.js` or other static frontend
+assets; visitors can read any key shipped to the browser. The current web page
+only checks the public `/health` endpoint.
 
 Container assets:
 
@@ -354,3 +390,4 @@ Workflow for build/test/publish to GHCR:
 2. Choose and configure a persistent backend host.
 3. Provide `run_mobility_model` executable on that host/container image path and set `MODEL_BIN_PATH` if different.
 4. Set `web/config.js` `apiBaseUrl` to the deployed backend URL.
+
