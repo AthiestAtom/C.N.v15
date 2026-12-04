@@ -13,14 +13,29 @@ const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
 let mapInstance;
 let roadLayer;
+let allRoads = {};
 
-function drawRoadNetwork(roads) {
-  if (!mapInstance || !roads || typeof roads !== "object") return;
+function distanceKm(a, b) {
+  const rad = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * rad;
+  const dLon = (b[1] - a[1]) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+function drawRoadNetwork(roads, centre = null) {
+  if (!roads || typeof roads !== "object") return;
+  allRoads = roads;
+  if (!mapInstance) return;
   if (roadLayer) roadLayer.clearLayers();
   roadLayer = L.layerGroup().addTo(mapInstance);
   for (const road of Object.values(roads)) {
     const geometry = road?.geometry;
     if (!Array.isArray(geometry) || geometry.length < 2) continue;
+    if (centre) {
+      const midpoint = geometry[Math.floor(geometry.length / 2)];
+      if (distanceKm(centre, midpoint) > 5) continue;
+    }
     L.polyline(geometry, { color: road.closed ? "#dc2626" : "#2563eb", weight: 2, opacity: 0.65 })
       .bindTooltip(road.name || road.highway || "OSM road")
       .addTo(roadLayer);
@@ -113,6 +128,7 @@ if (window.L && document.getElementById("chandigarh-map")) {
           else userMarker = L.marker(point).addTo(map).bindPopup("You are here");
           if (userRadius) userRadius.setLatLng(point);
           else userRadius = L.circle(point, { radius: 5000, color: "#2563eb", fillOpacity: 0.08 }).addTo(map);
+          drawRoadNetwork(allRoads, point);
           locationNode.textContent = `5 km map area centred on you (accuracy: ${Math.round(accuracy)} m).`;
           locateButton.disabled = false;
       };
