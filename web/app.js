@@ -161,6 +161,7 @@ healthButton.addEventListener("click", async () => {
 });
 
 simulationButton.addEventListener("click", async () => {
+  simulationNode.textContent = "Submitting simulation request…";
   const apiKey = document.getElementById("api-key").value.trim();
   const userId = document.getElementById("user-id").value.trim();
   const predictionId = document.getElementById("prediction-id").value.trim();
@@ -197,8 +198,11 @@ simulationButton.addEventListener("click", async () => {
         },
       }),
     });
-    const submitted = await response.json();
+    const body = await response.text();
+    let submitted;
+    try { submitted = JSON.parse(body); } catch { submitted = { detail: body }; }
     simulationNode.textContent = JSON.stringify(submitted, null, 2);
+    if (!response.ok) return;
     if (response.ok && submitted.job_id) {
       for (let attempt = 0; attempt < 30; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 2000));
