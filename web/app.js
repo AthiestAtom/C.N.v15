@@ -70,6 +70,9 @@ if (roadFile) {
 
 if (window.L && document.getElementById("chandigarh-map")) {
   const map = L.map("chandigarh-map").setView([30.7333, 76.7794], 12);
+  let userMarker;
+  let userRadius;
+  let locationWatch;
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors",
@@ -83,21 +86,23 @@ if (window.L && document.getElementById("chandigarh-map")) {
       }
       locateButton.disabled = true;
       locationNode.textContent = "Requesting permission…";
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
+      const updateLocation = (position) => {
           const { latitude, longitude, accuracy } = position.coords;
-          map.setView([latitude, longitude], 16);
-          L.marker([latitude, longitude]).addTo(map)
-            .bindPopup(`Your device location (accuracy: ${Math.round(accuracy)} m)`).openPopup();
-          locationNode.textContent = `Location shown on map (accuracy: ${Math.round(accuracy)} m).`;
+          const point = [latitude, longitude];
+          map.setView(point, 13);
+          if (userMarker) userMarker.setLatLng(point);
+          else userMarker = L.marker(point).addTo(map).bindPopup("You are here");
+          if (userRadius) userRadius.setLatLng(point);
+          else userRadius = L.circle(point, { radius: 5000, color: "#2563eb", fillOpacity: 0.08 }).addTo(map);
+          locationNode.textContent = `5 km map area centred on you (accuracy: ${Math.round(accuracy)} m).`;
           locateButton.disabled = false;
-        },
-        (error) => {
+      };
+      const locationError = (error) => {
           locationNode.textContent = `Location unavailable: ${error.message}`;
           locateButton.disabled = false;
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
-      );
+      };
+      if (locationWatch) navigator.geolocation.clearWatch(locationWatch);
+      locationWatch = navigator.geolocation.watchPosition(updateLocation, locationError, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
     });
   }
 }
@@ -162,6 +167,8 @@ healthButton.addEventListener("click", async () => {
 
 simulationButton.addEventListener("click", async () => {
   simulationNode.textContent = "Submitting simulation request…";
+  if (resultsDashboard) resultsDashboard.hidden = false;
+  if (resultStatus) resultStatus.textContent = "Submitting job…";
   const apiKey = document.getElementById("api-key").value.trim();
   const userId = document.getElementById("user-id").value.trim();
   const predictionId = document.getElementById("prediction-id").value.trim();
@@ -203,6 +210,7 @@ simulationButton.addEventListener("click", async () => {
     try { submitted = JSON.parse(body); } catch { submitted = { detail: body }; }
     simulationNode.textContent = JSON.stringify(submitted, null, 2);
     if (!response.ok) return;
+    if (resultStatus) resultStatus.textContent = `Job queued · ${submitted.job_id}`;
     if (response.ok && submitted.job_id) {
       for (let attempt = 0; attempt < 30; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -212,6 +220,9 @@ simulationButton.addEventListener("click", async () => {
         });
         const status = await statusResponse.json();
         simulationNode.textContent = JSON.stringify(status, null, 2);
+        if (resultStatus && ["queued", "running"].includes(status.status)) {
+          resultStatus.textContent = `Job ${status.status} · waiting for prototype output…`;
+        }
         renderResultDashboard(status);
         if (["completed", "failed"].includes(status.status)) break;
       }
