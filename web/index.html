@@ -21,20 +21,20 @@
       <h2>Simulation request</h2>
       <p>Enter your Render API key at runtime. It is not stored in this page.</p>
       <label>API key <input id="api-key" type="password" autocomplete="off" /></label>
-      <label>Area / data source
+      <label hidden>Area / data source
         <select id="input-preset">
           <option value="landran-sector93" selected>Chandigarh prototype road dataset</option>
           <option value="">Choose an area</option>
         </select>
       </label>
-      <label>Scenario
+      <label hidden>Scenario
         <select id="scenario-preset">
           <option value="weekday-09">Weekday, 09:00</option>
           <option value="weekday-18">Weekday, 18:00</option>
           <option value="weekend-12">Weekend, 12:00</option>
         </select>
       </label>
-      <details>
+      <details hidden>
         <summary>Advanced inputs</summary>
         <label>User ID <input id="user-id" value="demo-user" /></label>
         <label>Prediction ID <input id="prediction-id" value="demo-prediction" /></label>
