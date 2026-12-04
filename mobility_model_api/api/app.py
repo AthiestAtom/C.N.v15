@@ -88,7 +88,8 @@ def _run_job(job_id: str, payload: MobilityModelInput) -> None:
         if MODEL_BIN_PATH.exists() and MODEL_BIN_PATH.is_file():
             command = [str(MODEL_BIN_PATH.absolute()), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
         elif USE_PROTOTYPE_MODEL:
-            command = [os.getenv("PYTHON", sys.executable), os.getenv("PROTOTYPE_MODEL_PATH", "/app/prototype_simulator.py"), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
+            prototype_path = os.getenv("PROTOTYPE_MODEL_PATH", str(Path(__file__).resolve().parents[2] / "prototype_simulator.py"))
+            command = [os.getenv("PYTHON", sys.executable), prototype_path, "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
         else:
             raise FileNotFoundError(f"Mobility model binary not available at {MODEL_BIN_PATH}")
         if payload.create_trajectories:
