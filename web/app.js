@@ -4,6 +4,8 @@ const resultNode = document.getElementById("health-result");
 const healthButton = document.getElementById("health-check");
 const simulationButton = document.getElementById("simulate");
 const simulationNode = document.getElementById("simulation-result");
+const locateButton = document.getElementById("locate-device");
+const locationNode = document.getElementById("location-result");
 
 if (window.L && document.getElementById("chandigarh-map")) {
   const map = L.map("chandigarh-map").setView([30.7333, 76.7794], 12);
@@ -12,6 +14,31 @@ if (window.L && document.getElementById("chandigarh-map")) {
     attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
   L.marker([30.7333, 76.7794]).addTo(map).bindPopup("Chandigarh").openPopup();
+  if (locateButton) {
+    locateButton.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        locationNode.textContent = "Device location is not supported by this browser.";
+        return;
+      }
+      locateButton.disabled = true;
+      locationNode.textContent = "Requesting permission…";
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude, accuracy } = position.coords;
+          map.setView([latitude, longitude], 16);
+          L.marker([latitude, longitude]).addTo(map)
+            .bindPopup(`Your device location (accuracy: ${Math.round(accuracy)} m)`).openPopup();
+          locationNode.textContent = `Location shown on map (accuracy: ${Math.round(accuracy)} m).`;
+          locateButton.disabled = false;
+        },
+        (error) => {
+          locationNode.textContent = `Location unavailable: ${error.message}`;
+          locateButton.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+      );
+    });
+  }
 }
 
 apiBaseLabel.textContent = configuredBaseUrl
