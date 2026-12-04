@@ -160,6 +160,11 @@ if (window.L && document.getElementById("chandigarh-map")) {
       if (locationWatch) navigator.geolocation.clearWatch(locationWatch);
       locationWatch = navigator.geolocation.watchPosition(updateLocation, locationError, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
     });
+    if (navigator.permissions?.query) {
+      navigator.permissions.query({ name: "geolocation" }).then((permission) => {
+        if (permission.state === "granted") locateButton.click();
+      }).catch(() => {});
+    }
   }
 }
 
