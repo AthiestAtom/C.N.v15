@@ -16,6 +16,7 @@ let mapInstance;
 let roadLayer;
 let allRoads = {};
 let currentLocation = null;
+let lastRoadQuery = null;
 
 function distanceKm(a, b) {
   const rad = Math.PI / 180;
@@ -60,6 +61,28 @@ function roadsWithinRadius(roads, centre, radiusKm = 5) {
     const geometry = road?.geometry;
     return Array.isArray(geometry) && geometry.length > 1 && distanceKm(centre, geometry[Math.floor(geometry.length / 2)]) <= radiusKm;
   }));
+}
+
+async function loadNearbyOsmRoads(point) {
+  if (lastRoadQuery && distanceKm(lastRoadQuery, point) < 0.5) return;
+  lastRoadQuery = point;
+  const dLat = 5 / 111;
+  const dLon = 5 / (111 * Math.cos(point[0] * Math.PI / 180));
+  const bbox = `${point[0] - dLat},${point[1] - dLon},${point[0] + dLat},${point[1] + dLon}`;
+  const query = `[out:json][timeout:25];way["highway"](${bbox});out geom;`;
+  try {
+    const response = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
+    if (!response.ok) throw new Error(`OSM service returned ${response.status}`);
+    const data = await response.json();
+    const roads = Object.fromEntries((data.elements || []).map((way) => [
+      `osm_way_${way.id}`,
+      { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
+    ]));
+    drawRoadNetwork(roads, point);
+    if (mapLiveStatus) mapLiveStatus.textContent = `Mapped ${Object.keys(roads).length} OSM roads within 5 km of your device.`;
+  } catch (error) {
+    if (mapLiveStatus) mapLiveStatus.textContent = `OSM road refresh unavailable: ${String(error)}`;
+  }
 }
 
 function renderResultDashboard(job) {
@@ -150,6 +173,7 @@ if (window.L && document.getElementById("chandigarh-map")) {
           if (userRadius) userRadius.setLatLng(point);
           else userRadius = L.circle(point, { radius: 5000, color: "#2563eb", fillOpacity: 0.08 }).addTo(map);
           drawRoadNetwork(allRoads, point);
+          loadNearbyOsmRoads(point);
           const nearby = nearbyRoadCount(allRoads, point);
           if (mapLiveStatus) mapLiveStatus.textContent = `Live map tracking: ${nearby} mapped roads within 5 km of your device. This is static OSM geography, not live congestion.`;
           locationNode.textContent = `5 km map area centred on you (accuracy: ${Math.round(accuracy)} m).`;
