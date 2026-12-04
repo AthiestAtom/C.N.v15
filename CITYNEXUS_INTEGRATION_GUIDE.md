@@ -1,5 +1,12 @@
 # CityNexus Mobility Model Integration Guide
 
+> **Provider and deployment status:** This repository contains an integration
+> layer and a live Render API, not the CITYNEXUS model itself. DestinE has
+> advised that CITYNEXUS models and core functionality are not open source or
+> portable by design. The `run_mobility_model` executable is therefore not
+> available here, and no simulation KPI is claimed until the service provider
+> grants authorized access.
+
 ## What You've Been Extracted
 
 You now have the **genuine CITYNEXUS I/O contract and simulation pipeline** from the original repository. This is the exact interface that bridges your Chandigarh data → CITYNEXUS model → result unpacking.
@@ -241,3 +248,4 @@ citynexus-model-core/
 ❌ KPI dashboarding (yours to connect)
 
 Go build it. 🚀
+
