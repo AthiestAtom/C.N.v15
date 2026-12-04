@@ -112,7 +112,10 @@ def calculate_xai_values(xai_baseline: XAIRecord, xai_records: list[XAIRecord], 
         )
         xai_record.xai_value_sum = xai_record.model_output[xai_attribute].sum()
         xai_record.xai_value_diff = xai_baseline.xai_value_sum - xai_record.xai_value_sum
-        xai_record.xai_value_percentage = -(xai_record.xai_value_diff / xai_baseline.xai_value_sum)
+        if xai_baseline.xai_value_sum:
+            xai_record.xai_value_percentage = -(xai_record.xai_value_diff / xai_baseline.xai_value_sum)
+        else:
+            xai_record.xai_value_percentage = 0.0
 
     return xai_records
 
