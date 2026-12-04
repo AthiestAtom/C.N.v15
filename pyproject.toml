@@ -10,7 +10,6 @@ packages = [{include = "mobility_model_api"}]
 python = "^3.11"
 fastapi = "0.115.6"
 uvicorn = {extras = ["standard"], version = "^0.30"}
-fastapi-keycloak-middleware = "^1.1"
 geopandas = "^1.1.2"
 shapely = "^2.0.5"
 numpy = "^2.1.2"
@@ -47,3 +46,4 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
 mobility_model_api = "mobility_model_api.api.app:run"
+
