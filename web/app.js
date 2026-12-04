@@ -27,7 +27,7 @@ if (inputPreset) {
     document.getElementById("grid-data").value = JSON.stringify({
       "landran_sector_93": { "area_name": "Landran / Sector 93", "population": null, "landuse": null, "pois": null }
     }, null, 2);
-    simulationNode.textContent = "Loaded Landran / Sector 93 prototype preset.";
+    simulationNode.textContent = "Loaded Landran / Sector 93 prototype dataset.";
   });
 }
 
@@ -160,6 +160,12 @@ simulationButton.addEventListener("click", async () => {
   }
   simulationButton.disabled = true;
   try {
+    const scenarioChoice = document.getElementById("scenario-preset")?.value || "weekday-09";
+    const [dayType, hour] = scenarioChoice === "weekend-12"
+      ? ["weekend", 12]
+      : scenarioChoice === "weekday-18"
+        ? ["weekday", 18]
+        : ["weekday", 9];
     const response = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}/simulate`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
@@ -168,7 +174,7 @@ simulationButton.addEventListener("click", async () => {
         mobility_model_input: {
           road_network: roadNetwork,
           grid: gridData,
-          scenario: { "day type": ["weekday"], "time slots": [9] },
+          scenario: { "day type": [dayType], "time slots": [hour] },
         },
       }),
     });
