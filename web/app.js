@@ -11,6 +11,7 @@ const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
+const mapLiveStatus = document.getElementById("map-live-status");
 let mapInstance;
 let roadLayer;
 let allRoads = {};
@@ -40,6 +41,14 @@ function drawRoadNetwork(roads, centre = null) {
       .bindTooltip(road.name || road.highway || "OSM road")
       .addTo(roadLayer);
   }
+}
+
+function nearbyRoadCount(roads, centre) {
+  if (!centre) return 0;
+  return Object.values(roads).filter((road) => {
+    const geometry = road?.geometry;
+    return Array.isArray(geometry) && geometry.length > 1 && distanceKm(centre, geometry[Math.floor(geometry.length / 2)]) <= 5;
+  }).length;
 }
 
 function renderResultDashboard(job) {
@@ -129,6 +138,8 @@ if (window.L && document.getElementById("chandigarh-map")) {
           if (userRadius) userRadius.setLatLng(point);
           else userRadius = L.circle(point, { radius: 5000, color: "#2563eb", fillOpacity: 0.08 }).addTo(map);
           drawRoadNetwork(allRoads, point);
+          const nearby = nearbyRoadCount(allRoads, point);
+          if (mapLiveStatus) mapLiveStatus.textContent = `Live map tracking: ${nearby} mapped roads within 5 km of your device. This is static OSM geography, not live congestion.`;
           locationNode.textContent = `5 km map area centred on you (accuracy: ${Math.round(accuracy)} m).`;
           locateButton.disabled = false;
       };
