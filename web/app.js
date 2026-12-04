@@ -4,8 +4,27 @@ const resultNode = document.getElementById("health-result");
 const healthButton = document.getElementById("health-check");
 const simulationButton = document.getElementById("simulate");
 const simulationNode = document.getElementById("simulation-result");
+const roadFile = document.getElementById("road-file");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
+
+if (roadFile) {
+  roadFile.addEventListener("change", async () => {
+    const file = roadFile.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const roads = parsed.roads || parsed;
+      if (!roads || Array.isArray(roads) || typeof roads !== "object") {
+        throw new Error("Expected an object containing road features.");
+      }
+      document.getElementById("road-network").value = JSON.stringify(roads);
+      simulationNode.textContent = `Loaded ${Object.keys(roads).length} road features from ${file.name}.`;
+    } catch (error) {
+      simulationNode.textContent = `Road file could not be loaded: ${String(error)}`;
+    }
+  });
+}
 
 if (window.L && document.getElementById("chandigarh-map")) {
   const map = L.map("chandigarh-map").setView([30.7333, 76.7794], 12);
