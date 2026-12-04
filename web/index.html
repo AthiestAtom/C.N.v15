@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CITYNEXUS Chandigarh v15</title>
     <link rel="stylesheet" href="./styles.css?v=20261204" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   </head>
   <body>
     <main>
@@ -12,6 +13,9 @@
       <p id="api-base"></p>
       <button id="health-check">Check backend health</button>
       <pre id="health-result">No request sent yet.</pre>
+      <h2>Chandigarh map</h2>
+      <p>OpenStreetMap base map for lawful geographic context. Data attribution is shown on the map.</p>
+      <div id="chandigarh-map" aria-label="Map of Chandigarh"></div>
       <h2>Simulation request</h2>
       <p>Enter your Render API key at runtime. It is not stored in this page.</p>
       <label>API key <input id="api-key" type="password" autocomplete="off" /></label>
@@ -23,6 +27,7 @@
       <pre id="simulation-result">No simulation submitted.</pre>
     </main>
     <script src="./config.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
