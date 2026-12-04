@@ -205,8 +205,8 @@ simulationButton.addEventListener("click", async () => {
   if (resultsDashboard) resultsDashboard.hidden = false;
   if (resultStatus) resultStatus.textContent = "Submitting job…";
   const apiKey = document.getElementById("api-key").value.trim();
-  const userId = document.getElementById("user-id").value.trim();
-  const predictionId = document.getElementById("prediction-id").value.trim();
+  const userId = `device-${crypto.randomUUID().slice(0, 8)}`;
+  const predictionId = `auto-${Date.now()}`;
   let roadNetwork;
   let gridData;
   try {
@@ -216,8 +216,8 @@ simulationButton.addEventListener("click", async () => {
     simulationNode.textContent = "Road network and grid must contain valid JSON.";
     return;
   }
-  if (!configuredBaseUrl || !apiKey || !userId || !predictionId) {
-    simulationNode.textContent = "Provide the API URL, API key, user ID, and prediction ID.";
+  if (!configuredBaseUrl || !apiKey) {
+    simulationNode.textContent = "Enter the API key to continue.";
     return;
   }
   simulationButton.disabled = true;
