@@ -5,6 +5,15 @@ const healthButton = document.getElementById("health-check");
 const simulationButton = document.getElementById("simulate");
 const simulationNode = document.getElementById("simulation-result");
 
+if (window.L && document.getElementById("chandigarh-map")) {
+  const map = L.map("chandigarh-map").setView([30.7333, 76.7794], 12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors",
+  }).addTo(map);
+  L.marker([30.7333, 76.7794]).addTo(map).bindPopup("Chandigarh").openPopup();
+}
+
 apiBaseLabel.textContent = configuredBaseUrl
   ? `Backend API base URL: ${configuredBaseUrl}`
   : "Backend API base URL is not configured. Set web/config.js before production use.";
