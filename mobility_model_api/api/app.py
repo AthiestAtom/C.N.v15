@@ -27,6 +27,7 @@ MODEL_INPUT_BASE_PATH = Path(os.getenv("MODEL_INPUT_BASE_PATH", "/model_input"))
 MODEL_OUTPUT_BASE_PATH = Path(os.getenv("MODEL_OUTPUT_BASE_PATH", "/model_output"))
 MODEL_TIMEOUT_SECONDS = int(os.getenv("MODEL_TIMEOUT_SECONDS", "1800"))
 MAX_CONCURRENT_JOBS = max(1, int(os.getenv("MAX_CONCURRENT_JOBS", "1")))
+USE_PROTOTYPE_MODEL = os.getenv("USE_PROTOTYPE_MODEL", "false").lower() == "true"
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 executor = ThreadPoolExecutor(max_workers=MAX_CONCURRENT_JOBS)
 jobs: dict[str, dict[str, Any]] = {}
@@ -82,10 +83,13 @@ def _run_job(job_id: str, payload: MobilityModelInput) -> None:
     input_file = derive_input_file_path(payload.simulation_id)
     try:
         _set_job(job_id, status="running")
-        if not (MODEL_BIN_PATH.exists() and MODEL_BIN_PATH.is_file()):
-            raise FileNotFoundError(f"Mobility model binary not available at {MODEL_BIN_PATH}")
         store_input_file(input_file, payload.mobility_model_input)
-        command = [str(MODEL_BIN_PATH.absolute()), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
+        if MODEL_BIN_PATH.exists() and MODEL_BIN_PATH.is_file():
+            command = [str(MODEL_BIN_PATH.absolute()), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
+        elif USE_PROTOTYPE_MODEL:
+            command = [os.getenv("PYTHON", "python"), os.getenv("PROTOTYPE_MODEL_PATH", "/app/prototype_simulator.py"), "--json-path", str(input_file.absolute()), "--output-path", str(output_path.absolute())]
+        else:
+            raise FileNotFoundError(f"Mobility model binary not available at {MODEL_BIN_PATH}")
         if payload.create_trajectories:
             command += ["--return-od", "true"]
         output_path.mkdir(parents=True, exist_ok=True)
@@ -103,7 +107,7 @@ def _run_job(job_id: str, payload: MobilityModelInput) -> None:
 @app.get("/health")
 def health() -> dict[str, Any]:
     available = MODEL_BIN_PATH.exists() and MODEL_BIN_PATH.is_file()
-    return {"service": "citynexus-mobility-model-api", "status": "ok" if available else "degraded", "model_binary_path": str(MODEL_BIN_PATH), "model_binary_available": available, "queued_jobs": sum(job["status"] == "queued" for job in jobs.values())}
+    return {"service": "citynexus-mobility-model-api", "status": "ok" if available or USE_PROTOTYPE_MODEL else "degraded", "model_binary_path": str(MODEL_BIN_PATH), "model_binary_available": available, "prototype_model_enabled": USE_PROTOTYPE_MODEL, "queued_jobs": sum(job["status"] == "queued" for job in jobs.values())}
 
 
 @app.post("/simulate", status_code=202)
