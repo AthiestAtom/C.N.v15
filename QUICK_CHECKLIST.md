@@ -32,7 +32,7 @@ cp -r simulation/ model/ YOUR_CHANDIGARH_REPO/citynexus/adapters/mobility_model/
 
 **Use these functions:**
 ```python
-from citynexus.adapters.mobility_model.simulation.model_input import (
+from mobility_model_api.simulation.model_input import (
     store_input_file,
     derive_input_file_path
 )
@@ -49,7 +49,7 @@ store_input_file(input_file, your_scenario_json)
 
 **Use these functions:**
 ```python
-from citynexus.adapters.mobility_model.simulation.model_output import (
+from mobility_model_api.simulation.model_output import (
     find_latest_file,
     load_result_zip,
     load_as_geodf,
@@ -171,7 +171,8 @@ Your KPI Dashboard ✅
 **Source:** ESA/Solenix (ask directly or check Docker image)  
 **Blocker:** Nothing else – rest is Python + your Chandigarh data
 
-Once you have the binary → v15 goes live. 🚀
+Once the provider grants authorized model access and valid Chandigarh inputs
+exist, the queued API path can execute a genuine run. 🚧
 
 ---
 
