@@ -4,10 +4,28 @@ const resultNode = document.getElementById("health-result");
 const healthButton = document.getElementById("health-check");
 const simulationButton = document.getElementById("simulate");
 const simulationNode = document.getElementById("simulation-result");
+const resultsDashboard = document.getElementById("results-dashboard");
+const resultStatus = document.getElementById("result-status");
+const kpiCards = document.getElementById("kpi-cards");
 const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
+
+function renderResultDashboard(job) {
+  if (!resultsDashboard || !job?.result) return;
+  const result = job.result;
+  resultsDashboard.hidden = false;
+  resultStatus.textContent = `Job ${job.status} · ${result.model || "prototype"}`;
+  const cards = [
+    ["Roads", result.road_count],
+    ["Geometry segments", result.geometry_segment_count],
+    ["Closed roads", result.closed_road_count],
+    ["Mean tagged speed", result.tagged_speed_mean == null ? "—" : `${Number(result.tagged_speed_mean).toFixed(1)}`],
+    ["Closure fraction", `${(Number(result.metrics?.closure_fraction || 0) * 100).toFixed(1)}%`],
+  ];
+  kpiCards.innerHTML = cards.map(([label, value]) => `<article class="kpi-card"><span>${label}</span><strong>${value}</strong></article>`).join("");
+}
 
 if (inputPreset) {
   inputPreset.addEventListener("change", () => {
@@ -189,6 +207,7 @@ simulationButton.addEventListener("click", async () => {
         });
         const status = await statusResponse.json();
         simulationNode.textContent = JSON.stringify(status, null, 2);
+        renderResultDashboard(status);
         if (["completed", "failed"].includes(status.status)) break;
       }
     }
