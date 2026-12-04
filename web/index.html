@@ -43,7 +43,13 @@
         <label>Grid JSON <textarea id="grid-data" rows="3" placeholder="Paste acquired grid data"></textarea></label>
       </details>
       <button id="simulate">Run simulation</button>
-      <pre id="simulation-result">No simulation submitted.</pre>
+      <section id="results-dashboard" hidden>
+        <h2>Simulation results</h2>
+        <p id="result-status"></p>
+        <div id="kpi-cards" class="kpi-grid"></div>
+        <p class="prototype-note">Prototype estimate only — not calibrated or validated traffic output.</p>
+        <details><summary>Raw response</summary><pre id="simulation-result">No simulation submitted.</pre></details>
+      </section>
     </main>
     <script src="./config.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
