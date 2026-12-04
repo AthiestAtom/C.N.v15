@@ -47,6 +47,7 @@ if (inputPreset) {
     }, null, 2);
     simulationNode.textContent = "Loaded Landran / Sector 93 prototype dataset.";
   });
+  if (inputPreset.value) inputPreset.dispatchEvent(new Event("change"));
 }
 
 if (roadFile) {
