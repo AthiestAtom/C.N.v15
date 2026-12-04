@@ -78,7 +78,7 @@ citynexus-model-core/
 
 ### Point 1: INPUT (Chandigarh Data → JSON)
 ```python
-from citynexus.adapters.mobility_model.simulation.model_input import (
+from mobility_model_api.simulation.model_input import (
     store_input_file, derive_input_file_path
 )
 
@@ -108,7 +108,7 @@ store_input_file(derive_input_file_path(sim_id), model_input)
 
 ### Point 3: OUTPUT (Result ZIP → KPIs)
 ```python
-from citynexus.adapters.mobility_model.simulation.model_output import (
+from mobility_model_api.simulation.model_output import (
     find_latest_file, load_result_zip, load_as_geodf, filter_time_slot
 )
 
@@ -320,7 +320,7 @@ Set the backend URL in `web/config.js`:
 
 ```js
 window.CITYNEXUS_CONFIG = {
-  apiBaseUrl: "https://your-backend.example.com"
+  apiBaseUrl: "https://citynexus-mobility-api.onrender.com"
 };
 ```
 
@@ -339,6 +339,7 @@ Environment variables:
 
 - `MODEL_INPUT_BASE_PATH` (default `/model_input`)
 - `MODEL_OUTPUT_BASE_PATH` (default `/model_output`)
+- `MODEL_TIMEOUT_SECONDS` (default `1800`)
 - `MODEL_BIN_PATH` (default `/run_mobility_model`)
 - `CITYNEXUS_API_KEY` (required to enable `POST /simulate`; no default)
 - `HOST` (default `0.0.0.0`)
