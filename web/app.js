@@ -38,7 +38,9 @@ function drawRoadNetwork(roads, centre = null) {
       const midpoint = geometry[Math.floor(geometry.length / 2)];
       if (distanceKm(centre, midpoint) > 5) continue;
     }
-    L.polyline(geometry, { color: road.closed ? "#dc2626" : "#2563eb", weight: 2, opacity: 0.65 })
+    const speed = Number.parseFloat(String(road.maxspeed || road.speed_limit || ""));
+    const color = road.closed ? "#dc2626" : Number.isFinite(speed) && speed >= 50 ? "#16a34a" : Number.isFinite(speed) && speed >= 30 ? "#f59e0b" : "#2563eb";
+    L.polyline(geometry, { color, weight: 3, opacity: 0.8 })
       .bindTooltip(road.name || road.highway || "OSM road")
       .addTo(roadLayer);
   }
