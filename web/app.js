@@ -67,6 +67,15 @@ simulationButton.addEventListener("click", async () => {
   const apiKey = document.getElementById("api-key").value.trim();
   const userId = document.getElementById("user-id").value.trim();
   const predictionId = document.getElementById("prediction-id").value.trim();
+  let roadNetwork;
+  let gridData;
+  try {
+    roadNetwork = JSON.parse(document.getElementById("road-network").value || "{}");
+    gridData = JSON.parse(document.getElementById("grid-data").value || "{}");
+  } catch {
+    simulationNode.textContent = "Road network and grid must contain valid JSON.";
+    return;
+  }
   if (!configuredBaseUrl || !apiKey || !userId || !predictionId) {
     simulationNode.textContent = "Provide the API URL, API key, user ID, and prediction ID.";
     return;
@@ -79,8 +88,8 @@ simulationButton.addEventListener("click", async () => {
       body: JSON.stringify({
         simulation_id: { user_id: userId, prediction_id: predictionId },
         mobility_model_input: {
-          road_network: {},
-          grid: {},
+          road_network: roadNetwork,
+          grid: gridData,
           scenario: { "day type": ["weekday"], "time slots": [9] },
         },
       }),
