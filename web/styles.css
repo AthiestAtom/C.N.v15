@@ -96,6 +96,7 @@ pre {
 .kpi-card span { display: block; color: #aab6ca; font-size: 0.85rem; margin-bottom: 0.45rem; }
 .kpi-card strong { display: block; color: #f5f7fb; font-size: 1.5rem; line-height: 1.2; }
 .prototype-note { color: #f6c453; font-size: 0.9rem; }
+#map-live-status { color: #aab6ca; font-size: 0.9rem; margin-top: 0.5rem; }
 
 #results-dashboard {
   margin-top: 2rem;
