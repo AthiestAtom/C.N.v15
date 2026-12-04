@@ -16,18 +16,18 @@ import logging
 from typing import Dict, Any
 
 # Import genuine CITYNEXUS modules (relative to your project)
-from citynexus.adapters.mobility_model.simulation.model_input import (
+from mobility_model_api.simulation.model_input import (
     store_input_file,
     derive_input_file_path,
 )
-from citynexus.adapters.mobility_model.simulation.model_output import (
+from mobility_model_api.simulation.model_output import (
     find_latest_file,
     load_result_zip,
     load_as_geodf,
     filter_time_slot,
     derive_output_path,
 )
-from citynexus.adapters.mobility_model.model.generic import SimulationID
+from mobility_model_api.model.generic import SimulationID
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -223,7 +223,7 @@ def unpack_model_results(
         ],
     }
     
-    logger.info(f"✅ Extracted KPIs: {len(kdf['road_segments'])} segments")
+    logger.info(f"✅ Extracted KPIs: {len(kpis['road_segments'])} segments")
     return kpis
 
 
@@ -353,3 +353,4 @@ if __name__ == "__main__":
     print(f"Total NO₂: {results.get('total_no2'):.0f} µg/m³")
     print(f"Total CO₂: {results.get('total_co2'):.0f} g")
     print(f"Congested segments: {results.get('congested_segments')}")
+
