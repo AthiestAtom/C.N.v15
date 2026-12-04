@@ -1,9 +1,11 @@
 import os
+import secrets
 import subprocess
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import APIKeyHeader
 
 from mobility_model_api.model.mobility_model_input import MobilityModelInput
 from mobility_model_api.simulation.model_input import derive_input_file_path, store_input_file
@@ -19,6 +21,19 @@ app.add_middleware(
 )
 MODEL_BIN_PATH = Path(os.getenv("MODEL_BIN_PATH", "/run_mobility_model"))
 MODEL_OUTPUT_BASE_PATH = Path(os.getenv("MODEL_OUTPUT_BASE_PATH", "/model_output"))
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def require_api_key(api_key: str | None = Depends(api_key_header)) -> None:
+    """Require the server-side API key for simulation requests."""
+    expected_api_key = os.getenv("CITYNEXUS_API_KEY")
+    if not expected_api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="API key authentication is not configured on this server.",
+        )
+    if api_key is None or not secrets.compare_digest(api_key, expected_api_key):
+        raise HTTPException(status_code=401, detail="Missing or invalid API key.")
 
 
 def _binary_available() -> bool:
@@ -37,7 +52,10 @@ def health() -> dict:
 
 
 @app.post("/simulate")
-def simulate(payload: MobilityModelInput) -> dict:
+def simulate(
+    payload: MobilityModelInput,
+    _: None = Depends(require_api_key),
+) -> dict:
     if not _binary_available():
         raise HTTPException(
             status_code=503,
