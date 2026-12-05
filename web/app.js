@@ -16,6 +16,7 @@ let mapInstance;
 let roadLayer;
 let allRoads = {};
 let currentLocation = null;
+let currentWeather = null;
 let lastRoadQuery = null;
 
 function distanceKm(a, b) {
@@ -76,7 +77,7 @@ async function loadNearbyOsmRoads(point) {
     const data = await response.json();
     const roads = Object.fromEntries((data.elements || []).map((way) => [
       `osm_way_${way.id}`,
-      { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
+      { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, traffic_signal: way.tags?.highway === "traffic_signals", geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
     ]));
     const roadInput = document.getElementById("road-network");
     if (roadInput) roadInput.value = JSON.stringify(roads);
@@ -85,6 +86,21 @@ async function loadNearbyOsmRoads(point) {
   } catch (error) {
     if (mapLiveStatus) mapLiveStatus.textContent = `OSM road refresh unavailable: ${String(error)}`;
   }
+}
+
+async function loadWeather(point) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(point[0])}&longitude=${encodeURIComponent(point[1])}&current=temperature_2m,precipitation,weather_code&timezone=auto`;
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Weather service returned ${response.status}`);
+  const data = await response.json();
+  currentWeather = {
+    source: "Open-Meteo",
+    temperature_c: data.current?.temperature_2m ?? null,
+    precipitation_mm: data.current?.precipitation ?? null,
+    weather_code: data.current?.weather_code ?? null,
+    observed_at: data.current?.time ?? null,
+  };
+  return currentWeather;
 }
 
 function renderResultDashboard(job) {
@@ -98,6 +114,8 @@ function renderResultDashboard(job) {
     ["Closed roads", result.closed_road_count],
     ["Mean tagged speed", result.tagged_speed_mean == null ? "—" : `${Number(result.tagged_speed_mean).toFixed(1)}`],
     ["Closure fraction", `${(Number(result.metrics?.closure_fraction || 0) * 100).toFixed(1)}%`],
+    ["Weather", result.context?.weather?.temperature_c == null ? "Unavailable" : `${result.context.weather.temperature_c} °C`],
+    ["Mapped signals", result.signal_features?.mapped_signal_count ?? "—"],
   ];
   kpiCards.innerHTML = cards.map(([label, value]) => `<article class="kpi-card"><span>${label}</span><strong>${value}</strong></article>`).join("");
 }
@@ -167,6 +185,9 @@ if (window.L && document.getElementById("chandigarh-map")) {
           else userRadius = L.circle(point, { radius: 5000, color: "#2563eb", fillOpacity: 0.08 }).addTo(map);
           drawRoadNetwork(allRoads, point);
           loadNearbyOsmRoads(point);
+          loadWeather(point).catch((error) => {
+            currentWeather = { status: "unavailable", reason: String(error) };
+          });
           const nearby = nearbyRoadCount(allRoads, point);
           if (mapLiveStatus) mapLiveStatus.textContent = `Live map tracking: ${nearby} mapped roads within 5 km of your device. This is static OSM geography, not live congestion.`;
           locationNode.textContent = `5 km map area centred on you (accuracy: ${Math.round(accuracy)} m).`;
@@ -278,6 +299,13 @@ simulationButton.addEventListener("click", async () => {
           road_network: roadNetwork,
           grid: gridData,
           scenario: { "day type": [dayType], "time slots": [hour] },
+          context: {
+            local_time: now.toISOString(),
+            hour,
+            weekday: now.getDay(),
+            weather: currentWeather || { status: "not_loaded" },
+            signal_timing: { status: "not_available" },
+          },
           device_location: currentLocation,
         },
       }),
