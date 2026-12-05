@@ -120,21 +120,6 @@ function renderResultDashboard(job) {
   kpiCards.innerHTML = cards.map(([label, value]) => `<article class="kpi-card"><span>${label}</span><strong>${value}</strong></article>`).join("");
 }
 
-if (inputPreset) {
-  inputPreset.addEventListener("change", () => {
-    if (inputPreset.value !== "landran-sector93") return;
-    document.getElementById("user-id").value = "jashan";
-    document.getElementById("prediction-id").value = "landran-sector93-osm-01";
-    document.getElementById("road-network").value = "";
-    document.getElementById("grid-data").value = JSON.stringify({
-      "landran_sector_93": { "area_name": "Landran / Sector 93", "population": null, "landuse": null, "pois": null }
-    }, null, 2);
-    drawRoadNetwork(JSON.parse(document.getElementById("road-network").value));
-    simulationNode.textContent = "Loaded Landran / Sector 93 prototype dataset.";
-  });
-  if (inputPreset.value) inputPreset.dispatchEvent(new Event("change"));
-}
-
 if (roadFile) {
   roadFile.addEventListener("change", async () => {
     const file = roadFile.files?.[0];
@@ -276,7 +261,7 @@ simulationButton.addEventListener("click", async () => {
   try {
     const loadedRoads = Object.keys(allRoads).length ? allRoads : JSON.parse(document.getElementById("road-network").value || "{}");
     roadNetwork = roadsWithinRadius(loadedRoads, currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
-    gridData = JSON.parse(document.getElementById("grid-data").value || "{}");
+    gridData = currentLocation\n      ? { source: "device-location", centre: [currentLocation.latitude, currentLocation.longitude], radius_km: 5 }\n      : {};
   } catch {
     simulationNode.textContent = "Road network and grid must contain valid JSON.";
     return;
