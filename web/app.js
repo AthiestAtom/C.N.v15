@@ -253,7 +253,8 @@ simulationButton.addEventListener("click", async () => {
     await loadNearbyOsmRoads([currentLocation.latitude, currentLocation.longitude]);
   }
   try {
-    roadNetwork = roadsWithinRadius(JSON.parse(document.getElementById("road-network").value || "{}"), currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
+    const loadedRoads = Object.keys(allRoads).length ? allRoads : JSON.parse(document.getElementById("road-network").value || "{}");
+    roadNetwork = roadsWithinRadius(loadedRoads, currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
     gridData = JSON.parse(document.getElementById("grid-data").value || "{}");
   } catch {
     simulationNode.textContent = "Road network and grid must contain valid JSON.";
