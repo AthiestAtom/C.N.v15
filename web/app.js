@@ -11,7 +11,7 @@ const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
-const mapLiveStatus = document.getElementById("map-live-status");
+const mapLiveStatus = document.getElementById("map-live-status");\nconst weatherStatus = document.getElementById("weather-status");
 let mapInstance;
 let roadLayer;
 let allRoads = {};
@@ -186,7 +186,7 @@ if (window.L && document.getElementById("chandigarh-map")) {
           drawRoadNetwork(allRoads, point);
           loadNearbyOsmRoads(point);
           loadWeather(point).catch((error) => {
-            currentWeather = { status: "unavailable", reason: String(error) };
+            currentWeather = { status: "unavailable", reason: String(error) };\n            if (weatherStatus) weatherStatus.textContent = "Weather: unavailable for this location.";
           });
           const nearby = nearbyRoadCount(allRoads, point);
           if (mapLiveStatus) mapLiveStatus.textContent = `Live map tracking: ${nearby} mapped roads within 5 km of your device. This is static OSM geography, not live congestion.`;
