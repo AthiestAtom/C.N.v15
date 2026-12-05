@@ -107,16 +107,7 @@ if (inputPreset) {
     if (inputPreset.value !== "landran-sector93") return;
     document.getElementById("user-id").value = "jashan";
     document.getElementById("prediction-id").value = "landran-sector93-osm-01";
-    document.getElementById("road-network").value = JSON.stringify({
-      "osm_way_demo_1": {
-        "osm_id": "demo-1",
-        "name": "Landran prototype road",
-        "highway": "residential",
-        "geometry": [[30.6900, 76.7350], [30.6910, 76.7360]],
-        "maxspeed": "40",
-        "closed": false
-      }
-    }, null, 2);
+    document.getElementById("road-network").value = "";
     document.getElementById("grid-data").value = JSON.stringify({
       "landran_sector_93": { "area_name": "Landran / Sector 93", "population": null, "landuse": null, "pois": null }
     }, null, 2);
