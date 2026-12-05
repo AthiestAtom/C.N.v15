@@ -78,6 +78,8 @@ async function loadNearbyOsmRoads(point) {
       `osm_way_${way.id}`,
       { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
     ]));
+    const roadInput = document.getElementById("road-network");
+    if (roadInput) roadInput.value = JSON.stringify(roads);
     drawRoadNetwork(roads, point);
     if (mapLiveStatus) mapLiveStatus.textContent = `Mapped ${Object.keys(roads).length} OSM roads within 5 km of your device.`;
   } catch (error) {
