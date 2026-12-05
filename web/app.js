@@ -258,6 +258,9 @@ simulationButton.addEventListener("click", async () => {
   const predictionId = `auto-${Date.now()}`;
   let roadNetwork;
   let gridData;
+  if (currentLocation && !document.getElementById("road-network").value.trim()) {
+    await loadNearbyOsmRoads([currentLocation.latitude, currentLocation.longitude]);
+  }
   try {
     roadNetwork = roadsWithinRadius(JSON.parse(document.getElementById("road-network").value || "{}"), currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
     gridData = JSON.parse(document.getElementById("grid-data").value || "{}");
