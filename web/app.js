@@ -18,6 +18,24 @@ const historicalPriorPanel = document.getElementById("historical-prior-panel");
 const historicalPriorStatus = document.getElementById("historical-prior-status");
 const historicalPriorCards = document.getElementById("historical-prior-cards");
 const historicalPriorObservations = document.getElementById("historical-prior-observations");
+const historicalReferenceElements = {
+  panel: document.getElementById("historical-reference-panel"),
+  status: document.getElementById("historical-reference-status"),
+  cards: document.getElementById("historical-reference-cards"),
+  observations: document.getElementById("historical-reference-observations"),
+};
+const matchedPriorElements = {
+  panel: historicalPriorPanel,
+  status: historicalPriorStatus,
+  cards: historicalPriorCards,
+  observations: historicalPriorObservations,
+};
+const ROAD_CACHE_KEY = "citynexus-central-chandigarh-roads-v1";
+const ROAD_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
 let activeHistoricalTrafficPrior = null;
 const historicalTrafficDataPromise = fetch("./data/historical_traffic_priors.json", { cache: "no-store" })
   .then(async (response) => {
@@ -28,6 +46,15 @@ const historicalTrafficDataPromise = fetch("./data/historical_traffic_priors.jso
     console.error("Historical traffic dataset unavailable.", error);
     return null;
   });
+historicalTrafficDataPromise.then((data) => {
+  if (!data?.datasets) {
+    if (historicalReferenceElements.status) {
+      historicalReferenceElements.status.textContent = "Historical traffic data could not be loaded.";
+    }
+    return;
+  }
+  renderHistoricalTrafficPrior(buildHistoricalTrafficReference(data.datasets), historicalReferenceElements);
+});
 let mapInstance;
 let roadLayer;
 let allRoads = {};
@@ -107,28 +134,41 @@ function buildHistoricalTrafficPrior(roads, datasets) {
   };
 }
 
+function buildHistoricalTrafficReference(datasets) {
+  const observationCount = datasets.reduce((total, dataset) => total + dataset.observations.length, 0);
+  return {
+    status: "historical-reference-summary",
+    matched_corridors: [],
+    matched_road_feature_count: 0,
+    observation_count: observationCount,
+    current_measurements: false,
+    datasets,
+  };
+}
+
 function meanOf(rows, key) {
   const values = rows.map((row) => Number(row[key])).filter(Number.isFinite);
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
 }
 
-function renderHistoricalTrafficPrior(prior) {
-  if (!historicalPriorPanel || !prior) return;
-  historicalPriorPanel.hidden = false;
+function renderHistoricalTrafficPrior(prior, elements = matchedPriorElements) {
+  if (!elements.panel || !prior) return;
+  elements.panel.hidden = false;
   const observations = prior.datasets.flatMap((dataset) => dataset.observations);
   const rows2011 = prior.datasets.find((dataset) => dataset.study_year === 2011)?.observations || [];
   const rows2018 = prior.datasets.find((dataset) => dataset.study_year === 2018)?.observations || [];
+  const isDatasetReference = prior.status === "historical-reference-summary";
   const cards = [
-    ["Matched corridors", prior.matched_corridors.length],
-    ["Matched OSM road features", prior.matched_road_feature_count],
-    ["2011 count sites", rows2011.length],
+    [isDatasetReference ? "Source observations" : "Matched corridors", isDatasetReference ? prior.observation_count : prior.matched_corridors.length],
+    [isDatasetReference ? "Study years" : "Matched OSM road features", isDatasetReference ? prior.datasets.map((dataset) => dataset.study_year).join(", ") : prior.matched_road_feature_count],
+    ["2011 observations", rows2011.length],
     ["2011 mean morning peak (PCU/h)", meanOf(rows2011, "morning_peak_pcu_h")?.toFixed(0) ?? "—"],
     ["2011 mean evening peak (PCU/h)", meanOf(rows2011, "evening_peak_pcu_h")?.toFixed(0) ?? "—"],
     ["2018 directional records", rows2018.length],
     ["2018 mean volume (PCU/h)", meanOf(rows2018, "pcu_per_hour")?.toFixed(0) ?? "—"],
     ["2018 mean V/C ratio", meanOf(rows2018, "vc_ratio")?.toFixed(2) ?? "—"],
   ];
-  historicalPriorCards.replaceChildren(...cards.map(([label, value]) => {
+  elements.cards.replaceChildren(...cards.map(([label, value]) => {
     const card = document.createElement("article");
     card.className = "kpi-card";
     const labelNode = document.createElement("span");
@@ -138,9 +178,11 @@ function renderHistoricalTrafficPrior(prior) {
     card.append(labelNode, valueNode);
     return card;
   }));
-  historicalPriorStatus.textContent = observations.length
-    ? `Using ${observations.length} historical observations from ${prior.matched_corridors.join(", ")}. These are historical priors, not current traffic readings.`
-    : "No exact OSM corridor names matched the historical datasets; no historical traffic values were applied.";
+  elements.status.textContent = isDatasetReference
+    ? `Dataset-wide summaries from ${observations.length} historical source observations. No road match is required to view them; they are not current measurements or values attached to a live road network.`
+    : observations.length
+      ? `Using ${observations.length} historical observations from ${prior.matched_corridors.join(", ")}. These are historical priors, not current traffic readings.`
+      : "No exact OSM corridor names matched the historical datasets; no historical traffic values were applied.";
   const table = document.createElement("table");
   table.className = "prior-observations-table";
   const headings = ["Year", "Corridor", "Site / direction", "Period", "Volume", "V/C", "LOS"];
@@ -185,49 +227,178 @@ function renderHistoricalTrafficPrior(prior) {
     }
   }
   table.append(tableHead, tableBody);
-  historicalPriorObservations.replaceChildren(table);
+  elements.observations.replaceChildren(table);
 }
 
-async function loadNearbyOsmRoads(point) {
-  if (lastRoadQuery && distanceKm(lastRoadQuery, point) < 0.5 && Object.keys(allRoads).length) return allRoads;
+function hasUsableRoadGeometry(roads) {
+  return Boolean(roads && typeof roads === "object" && !Array.isArray(roads)
+    && Object.values(roads).some((road) => Array.isArray(road?.geometry) && road.geometry.length > 1));
+}
+
+function readCachedRoads(point) {
+  if (distanceKm(point, DEFAULT_TRAFFIC_CENTER) > 0.1) return null;
+  try {
+    const cached = JSON.parse(window.localStorage.getItem(ROAD_CACHE_KEY) || "null");
+    if (!cached || !Number.isFinite(cached.saved_at) || cached.saved_at > Date.now()
+      || Date.now() - cached.saved_at > ROAD_CACHE_MAX_AGE_MS || !hasUsableRoadGeometry(cached.roads)) {
+      return null;
+    }
+    return cached;
+  } catch (error) {
+    console.warn("Saved OSM road snapshot could not be read.", error);
+    return null;
+  }
+}
+
+function saveCachedRoads(point, roads) {
+  if (distanceKm(point, DEFAULT_TRAFFIC_CENTER) > 0.1) return;
+  try {
+    window.localStorage.setItem(ROAD_CACHE_KEY, JSON.stringify({ saved_at: Date.now(), roads }));
+  } catch (error) {
+    console.warn("OSM road snapshot could not be saved for offline use.", error);
+  }
+}
+
+function displayRoadNetwork(roads, point, message) {
+  allRoads = roads;
+  const roadInput = document.getElementById("road-network");
+  if (roadInput) roadInput.value = JSON.stringify(roads);
+  drawRoadNetwork(roads, point);
+  if (mapLiveStatus) mapLiveStatus.textContent = message;
+}
+
+function parseOverpassRoads(data) {
+  return Object.fromEntries((data.elements || [])
+    .filter((way) => Array.isArray(way.geometry) && way.geometry.length > 1)
+    .map((way) => [
+      `osm_way_${way.id}`,
+      {
+        osm_id: way.id,
+        name: way.tags?.name || null,
+        highway: way.tags?.highway || null,
+        maxspeed: way.tags?.maxspeed || null,
+        traffic_signal: way.tags?.highway === "traffic_signals",
+        geometry: way.geometry.map((node) => [node.lat, node.lon]),
+      },
+    ]));
+}
+
+function normalizeImportedRoads(data) {
+  if (Array.isArray(data?.elements)) return parseOverpassRoads(data);
+  if (data?.type === "FeatureCollection" && Array.isArray(data.features)) {
+    return Object.fromEntries(data.features.flatMap((feature, index) => {
+      if (feature.geometry?.type !== "LineString" || feature.geometry.coordinates?.length < 2) return [];
+      const properties = feature.properties || {};
+      const id = properties.osm_id || properties.id || feature.id || `imported_${index}`;
+      const tags = properties.tags || properties;
+      return [[`osm_way_${id}`, {
+        ...properties,
+        osm_id: id,
+        name: tags.name || null,
+        highway: tags.highway || null,
+        maxspeed: tags.maxspeed || null,
+        traffic_signal: tags.highway === "traffic_signals",
+        geometry: feature.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
+      }]];
+    }));
+  }
+  const roads = data.road_network || data.roads || data;
+  if (!roads || Array.isArray(roads) || typeof roads !== "object") {
+    throw new Error("Expected an OSM response, GeoJSON FeatureCollection, or road-network object.");
+  }
+  return Object.fromEntries(Object.entries(roads).filter(([, road]) =>
+    Array.isArray(road?.geometry) && road.geometry.length > 1));
+}
+
+async function loadNearbyOsmRoads(point, forceRefresh = false) {
+  if (!forceRefresh && lastRoadQuery && distanceKm(lastRoadQuery, point) < 0.5 && hasUsableRoadGeometry(allRoads)) return allRoads;
   if (roadLoadPromise) {
     const pendingPoint = lastRoadQuery;
     await roadLoadPromise;
-    if (pendingPoint && distanceKm(pendingPoint, point) < 0.5) return allRoads;
-    return loadNearbyOsmRoads(point);
+    if (!forceRefresh && pendingPoint && distanceKm(pendingPoint, point) < 0.5 && hasUsableRoadGeometry(allRoads)) return allRoads;
+    return loadNearbyOsmRoads(point, forceRefresh);
+  }
+  if (!forceRefresh) {
+    const cached = readCachedRoads(point);
+    if (cached) {
+      const savedDate = new Date(cached.saved_at).toLocaleDateString();
+      displayRoadNetwork(
+        cached.roads,
+        point,
+        `Using a saved OSM road snapshot from ${savedDate}. This is road geography, not live traffic; retry to refresh it.`,
+      );
+      lastRoadQuery = point;
+      return cached.roads;
+    }
   }
   lastRoadQuery = point;
   const dLat = 5 / 111;
   const dLon = 5 / (111 * Math.cos(point[0] * Math.PI / 180));
   const bbox = `${point[0] - dLat},${point[1] - dLon},${point[0] + dLat},${point[1] + dLon}`;
-  const query = `[out:json][timeout:25];way["highway"](${bbox});out geom;`;
+  const query = `[out:json][timeout:15];way["highway"](${bbox});out geom;`;
   roadLoadPromise = (async () => {
+    const errors = [];
     try {
-      const response = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
-      if (!response.ok) throw new Error(`OSM service returned ${response.status}`);
-      const data = await response.json();
-      const roads = Object.fromEntries((data.elements || []).map((way) => [
-        `osm_way_${way.id}`,
-        { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, traffic_signal: way.tags?.highway === "traffic_signals", geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
-      ]));
-      const roadInput = document.getElementById("road-network");
-      if (roadInput) roadInput.value = JSON.stringify(roads);
-      allRoads = roads;
-      drawRoadNetwork(roads, point);
-      if (mapLiveStatus) {
-        const area = currentLocation ? "your location" : "central Chandigarh";
-        mapLiveStatus.textContent = `Mapped ${Object.keys(roads).length} OSM roads within 5 km of ${area}. This is road geography, not live traffic.`;
+      for (const endpoint of OVERPASS_ENDPOINTS) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 18000);
+        try {
+          const response = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error(`service returned HTTP ${response.status}`);
+          const roads = parseOverpassRoads(await response.json());
+          if (!hasUsableRoadGeometry(roads)) throw new Error("no usable road features were returned");
+          displayRoadNetwork(
+            roads,
+            point,
+            `Mapped ${Object.keys(roads).length} OSM road features around ${currentLocation ? "your location" : "central Chandigarh"}. This is road geography, not live traffic.`,
+          );
+          saveCachedRoads(point, roads);
+          return roads;
+        } catch (error) {
+          errors.push(`${new URL(endpoint).hostname}: ${String(error)}`);
+        } finally {
+          clearTimeout(timeout);
+        }
       }
-      return roads;
-    } catch (error) {
+      const cached = readCachedRoads(point);
+      if (cached) {
+        const savedDate = new Date(cached.saved_at).toLocaleDateString();
+        displayRoadNetwork(
+          cached.roads,
+          point,
+          `OSM services unavailable. Using the saved road snapshot from ${savedDate}; this is not live traffic.`,
+        );
+        return cached.roads;
+      }
       lastRoadQuery = null;
-      if (mapLiveStatus) mapLiveStatus.textContent = `OSM road acquisition unavailable: ${String(error)}. Import road JSON to run a simulation.`;
+      const detail = errors.join("; ");
+      displayRoadNetwork(
+        {},
+        point,
+        `OSM road acquisition failed (${detail}). Historical traffic outputs remain available below. Retry or import an OSM road JSON file to submit a simulation.`,
+      );
       return {};
     } finally {
       roadLoadPromise = null;
     }
   })();
   return roadLoadPromise;
+}
+
+const retryRoadButton = document.getElementById("retry-road-acquisition");
+if (retryRoadButton) {
+  retryRoadButton.addEventListener("click", async () => {
+    retryRoadButton.disabled = true;
+    const point = currentLocation ? [currentLocation.latitude, currentLocation.longitude] : DEFAULT_TRAFFIC_CENTER;
+    try {
+      await loadNearbyOsmRoads(point, true);
+    } finally {
+      retryRoadButton.disabled = false;
+    }
+  });
 }
 
 async function loadWeather(point) {
@@ -269,10 +440,8 @@ if (roadFile) {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      const roads = parsed.roads || parsed;
-      if (!roads || Array.isArray(roads) || typeof roads !== "object") {
-        throw new Error("Expected an object containing road features.");
-      }
+      const roads = normalizeImportedRoads(parsed);
+      if (!hasUsableRoadGeometry(roads)) throw new Error("The file contains no usable road line geometry.");
       document.getElementById("road-network").value = JSON.stringify(roads);
       drawRoadNetwork(roads);
       simulationNode.textContent = `Loaded ${Object.keys(roads).length} road features from ${file.name}.`;
@@ -417,18 +586,21 @@ simulationButton.addEventListener("click", async () => {
     }
     roadNetwork = roadsWithinRadius(loadedRoads, currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
     if (!Object.keys(roadNetwork).length) {
-      throw new Error("No road features are available. OSM acquisition failed or returned no roads; import road JSON and try again.");
+      throw new Error("No usable road geometry is available. Retry OSM acquisition or import an OSM road JSON file; historical outputs remain available below.");
     }
     gridData = currentLocation
       ? { source: "device-location", centre: [currentLocation.latitude, currentLocation.longitude], radius_km: 5 }
       : {};
   } catch (error) {
-    simulationNode.textContent = `Unable to prepare simulation inputs: ${String(error)}`;
+    const detail = error instanceof Error ? error.message : String(error);
+    simulationNode.textContent = `Unable to prepare simulation inputs: ${detail}`;
+    if (resultStatus) resultStatus.textContent = "No simulation was submitted. Historical reference outputs remain available above.";
     return;
   }
   const historicalTrafficData = await historicalTrafficDataPromise;
   if (!historicalTrafficData?.datasets) {
     simulationNode.textContent = "Historical traffic priors could not be loaded; simulation was not submitted.";
+    if (resultStatus) resultStatus.textContent = "No simulation was submitted because the historical data file is unavailable.";
     return;
   }
   activeHistoricalTrafficPrior = buildHistoricalTrafficPrior(roadNetwork, historicalTrafficData.datasets);
@@ -465,10 +637,12 @@ simulationButton.addEventListener("click", async () => {
     if (!response.ok) {
       const detail = typeof submitted?.detail === "string" ? `: ${submitted.detail}` : "";
       simulationNode.textContent = `Simulation request failed (HTTP ${response.status})${detail}`;
+      if (resultStatus) resultStatus.textContent = "The API rejected the simulation request; no result was produced.";
       return;
     }
     if (!submitted?.job_id) {
       simulationNode.textContent = "Simulation request was accepted without a job ID; no status can be polled.";
+      if (resultStatus) resultStatus.textContent = "The API did not return a job identifier; no result can be displayed.";
       return;
     }
     simulationNode.textContent = "Simulation queued.";
@@ -481,10 +655,16 @@ simulationButton.addEventListener("click", async () => {
       });
       if (!statusResponse.ok) {
         simulationNode.textContent = `Could not retrieve job status (HTTP ${statusResponse.status}).`;
+        if (resultStatus) resultStatus.textContent = "The job status could not be retrieved.";
         break;
       }
       const status = await statusResponse.json();
       simulationNode.textContent = `Simulation ${status.status}${status.error ? `: ${status.error}` : "."}`;
+      if (status.status === "failed" && resultStatus) {
+        resultStatus.textContent = `Simulation failed: ${status.error || "no error details provided"}`;
+      } else if (status.status === "completed" && !status.result && resultStatus) {
+        resultStatus.textContent = "Simulation completed, but the backend returned no result summary.";
+      }
       if (resultStatus && ["queued", "running"].includes(status.status)) {
         resultStatus.textContent = `Job ${status.status} · waiting for prototype output…`;
       }
@@ -492,7 +672,9 @@ simulationButton.addEventListener("click", async () => {
       if (["completed", "failed"].includes(status.status)) break;
     }
   } catch (error) {
-    simulationNode.textContent = `Simulation request failed: ${String(error)}`;
+    const detail = error instanceof Error ? error.message : String(error);
+    simulationNode.textContent = `Simulation request failed: ${detail}`;
+    if (resultStatus) resultStatus.textContent = `Simulation request failed: ${detail}`;
   } finally {
     simulationButton.disabled = false;
   }

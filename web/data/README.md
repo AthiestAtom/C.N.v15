@@ -11,9 +11,11 @@
   study of Chandigarh V-2 roads. Fields include directional peak PCU per hour,
   lane count, design capacity, V/C ratio, and LOS.
 
-The front end matches observations only by normalized exact corridor name and
-passes the matched rows in `mobility_model_input.context.historical_traffic_prior`.
-The prototype emits their historical metrics separately from current/live values.
-These observations have not been temporally adjusted and must not be presented as
-current 2026 traffic or as evidence that the proprietary CITYNEXUS model has been
-calibrated.
+The front end displays a dataset-wide historical summary and all source observations
+as soon as this JSON loads; that reference view does not depend on OSM availability.
+For a simulation, it matches observations only by normalized exact corridor name
+and passes matched rows in
+`mobility_model_input.context.historical_traffic_prior`. The prototype emits their
+historical metrics separately from current/live values. These observations have
+not been temporally adjusted and must not be presented as current 2026 traffic or
+as evidence that the proprietary CITYNEXUS model has been calibrated.

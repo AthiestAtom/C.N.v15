@@ -129,6 +129,16 @@ pre {
   margin-bottom: 0;
 }
 
+.road-import {
+  margin-top: 0.75rem;
+}
+
+.input-help {
+  margin-top: 0.35rem;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
 .historical-prior-panel {
   margin: 1.5rem 0;
   padding: 1rem;
@@ -141,7 +151,8 @@ pre {
   margin-top: 0;
 }
 
-#historical-prior-observations {
+#historical-prior-observations,
+#historical-reference-observations {
   overflow-x: auto;
 }
 

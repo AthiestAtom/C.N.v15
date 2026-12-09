@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CITYNEXUS Chandigarh v15</title>
-    <link rel="stylesheet" href="./styles.css?v=20261209-hidejson1" />
+    <link rel="stylesheet" href="./styles.css?v=20261209-historyroads2" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   </head>
   <body>
@@ -27,6 +27,11 @@
         <span><i class="legend-swatch closed"></i> closed road</span>
       </div>
       <p id="map-live-status">Map tracking is off.</p>
+      <button id="retry-road-acquisition" type="button">Retry road download</button>
+      <label class="road-import">Import OSM road JSON
+        <input id="road-file" type="file" accept=".json,application/json" />
+      </label>
+      <p class="input-help">Import Overpass JSON, a road-network object, or a GeoJSON LineString FeatureCollection. These provide geography only, not current traffic.</p>
       <section class="source-note" aria-labelledby="historical-traffic-heading">
         <h2 id="historical-traffic-heading">Historical traffic data used in outputs</h2>
         <p>
@@ -41,6 +46,15 @@
           live readings.
           <a href="https://pwssb.punjab.gov.in/wp-content/uploads/2018/03/M4.pdf" target="_blank" rel="noopener noreferrer">Punjab PWD traffic-census information</a>.
         </p>
+      </section>
+      <section id="historical-reference-panel" class="historical-prior-panel" aria-labelledby="historical-reference-heading">
+        <h3 id="historical-reference-heading">Historical traffic data outputs</h3>
+        <p id="historical-reference-status" role="status" aria-live="polite">Loading the bundled historical traffic observations…</p>
+        <div id="historical-reference-cards" class="kpi-grid"></div>
+        <details>
+          <summary>Available historical source observations</summary>
+          <div id="historical-reference-observations"></div>
+        </details>
       </section>
       <h2>Simulation request</h2>
       <p>Enter your Render API key at runtime. It is not stored in this page.</p>
@@ -62,7 +76,6 @@
         <summary>Advanced inputs</summary>
         <label>User ID <input id="user-id" value="demo-user" /></label>
         <label>Prediction ID <input id="prediction-id" value="demo-prediction" /></label>
-        <label>Import OSM road JSON <input id="road-file" type="file" accept=".json,application/json" /></label>
         <label>Road network JSON <textarea id="road-network" rows="4" placeholder='Paste acquired road data, for example {"road_id":{"speed":40}}'></textarea></label>
         <label>Grid JSON <textarea id="grid-data" rows="3" placeholder="Paste acquired grid data"></textarea></label>
       </details>
@@ -86,7 +99,7 @@
     </main>
     <script src="./config.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="./app.js?v=20261209-hidejson1"></script>
+    <script src="./app.js?v=20261209-historyroads2"></script>
   </body>
 </html>
 

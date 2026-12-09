@@ -26,10 +26,17 @@ inspect the snapshot before using it.
 - `web/data/historical_traffic_priors.json` contains the Chandigarh historical
   traffic observations bundled in `CITYNEXUS_Chandigarh_Hybrid_v18.zip`:
   RITES primary-survey 2011 counts and MetroCount/Radar-Gun 2018 peak-hour
-  observations. When OSM road names exactly match a surveyed corridor, the
-  simulation request includes those observations and the prototype outputs
-  historical PCU volumes, V/C and LOS summaries. These are historical priors,
-  not current traffic measurements or validated predictions.
+  observations. The frontend displays their dataset-wide historical summaries
+  and source rows independently of road acquisition. When OSM road names
+  exactly match a surveyed corridor, the simulation request includes those
+  observations and the prototype outputs matched historical PCU volumes, V/C
+  and LOS summaries. These are historical priors, not current traffic
+  measurements or validated predictions.
+- The frontend tries two public Overpass instances and can use a locally saved
+  central-Chandigarh road snapshot for up to 30 days when those services are
+  unavailable. Users can retry acquisition or import an OSM road JSON file.
+  Road geometry is not traffic data; without usable road features, a simulation
+  is still blocked rather than submitted with fabricated inputs.
 - The [Zirakpur 2031 Master Plan report](https://www.gmada.in/documents/mp-doc-zirakpur-2031-report)
   is a relevant historical source for peak-hour counts and volume/capacity ratios at
   Patiala Chowk. The [Punjab PWD traffic-census information](https://pwssb.punjab.gov.in/wp-content/uploads/2018/03/M4.pdf)
