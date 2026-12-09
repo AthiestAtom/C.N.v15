@@ -13,7 +13,7 @@ const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
 const mapLiveStatus = document.getElementById("map-live-status");
 const weatherStatus = document.getElementById("weather-status");
-const historicalTrafficPrior = {
+const trafficPriorProvenance = {
   status: "reference-only-not-numerically-applied",
   region: "Zirakpur, Punjab, India",
   location: "Patiala Chowk",
@@ -302,7 +302,7 @@ simulationButton.addEventListener("click", async () => {
             weekday: now.getDay(),
             weather: currentWeather || { status: "not_loaded" },
             signal_timing: { status: "not_available" },
-            traffic_prior: historicalTrafficPrior,
+            historical_traffic_reference: trafficPriorProvenance,
           },
           device_location: currentLocation,
         },
