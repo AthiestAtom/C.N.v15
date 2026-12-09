@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CITYNEXUS Chandigarh v15</title>
-    <link rel="stylesheet" href="./styles.css?v=20261209-trafficprior1" />
+    <link rel="stylesheet" href="./styles.css?v=20261209-hidejson1" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   </head>
   <body>
@@ -12,7 +12,7 @@
       <h1>CITYNEXUS Chandigarh v15</h1>
       <p id="api-base"></p>
       <button id="health-check">Check backend health</button>
-      <pre id="health-result">No request sent yet.</pre>
+      <p id="health-result" role="status" aria-live="polite">No request sent yet.</p>
       <h2>Chandigarh map</h2>
       <p>OpenStreetMap base map for lawful geographic context. Data attribution is shown on the map.</p>
       <button id="locate-device" type="button">Use my device location</button>
@@ -67,7 +67,7 @@
         <label>Grid JSON <textarea id="grid-data" rows="3" placeholder="Paste acquired grid data"></textarea></label>
       </details>
       <button id="simulate" type="button">Run simulation</button>
-      <p id="request-status">Ready.</p>
+      <p id="request-status" role="status" aria-live="polite">Ready.</p>
       <section id="results-dashboard" hidden>
         <h2>Simulation results</h2>
         <p id="result-status"></p>
@@ -78,16 +78,15 @@
           <div id="historical-prior-cards" class="kpi-grid"></div>
           <details>
             <summary>Matched source observations</summary>
-            <pre id="historical-prior-observations"></pre>
+            <div id="historical-prior-observations"></div>
           </details>
         </section>
         <p class="prototype-note">Prototype estimate only — not calibrated or validated traffic output.</p>
-        <details><summary>Raw response</summary><pre id="simulation-result">No simulation submitted.</pre></details>
       </section>
     </main>
     <script src="./config.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="./app.js?v=20261209-trafficprior1"></script>
+    <script src="./app.js?v=20261209-hidejson1"></script>
   </body>
 </html>
 

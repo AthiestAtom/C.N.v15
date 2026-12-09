@@ -141,6 +141,23 @@ pre {
   margin-top: 0;
 }
 
+#historical-prior-observations {
+  overflow-x: auto;
+}
+
+.prior-observations-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.prior-observations-table th,
+.prior-observations-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #d8dee8;
+}
+
 @media (min-width: 900px) {
   main {
     max-width: none;

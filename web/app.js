@@ -3,7 +3,7 @@ const apiBaseLabel = document.getElementById("api-base");
 const resultNode = document.getElementById("health-result");
 const healthButton = document.getElementById("health-check");
 const simulationButton = document.getElementById("simulate");
-const simulationNode = document.getElementById("request-status") || document.getElementById("simulation-result");
+const simulationNode = document.getElementById("request-status");
 const resultsDashboard = document.getElementById("results-dashboard");
 const resultStatus = document.getElementById("result-status");
 const kpiCards = document.getElementById("kpi-cards");
@@ -141,7 +141,51 @@ function renderHistoricalTrafficPrior(prior) {
   historicalPriorStatus.textContent = observations.length
     ? `Using ${observations.length} historical observations from ${prior.matched_corridors.join(", ")}. These are historical priors, not current traffic readings.`
     : "No exact OSM corridor names matched the historical datasets; no historical traffic values were applied.";
-  historicalPriorObservations.textContent = JSON.stringify(prior.datasets, null, 2);
+  const table = document.createElement("table");
+  table.className = "prior-observations-table";
+  const headings = ["Year", "Corridor", "Site / direction", "Period", "Volume", "V/C", "LOS"];
+  const header = document.createElement("tr");
+  for (const heading of headings) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = heading;
+    header.append(cell);
+  }
+  const tableHead = document.createElement("thead");
+  tableHead.append(header);
+  const tableBody = document.createElement("tbody");
+  for (const dataset of prior.datasets) {
+    for (const observation of dataset.observations) {
+      const values = dataset.study_year === 2011
+        ? [
+            dataset.study_year,
+            observation.road,
+            observation.location,
+            "Morning / evening peak",
+            `${observation.morning_peak_pcu_h} / ${observation.evening_peak_pcu_h} PCU/h`,
+            "—",
+            "—",
+          ]
+        : [
+            dataset.study_year,
+            observation.road,
+            observation.direction,
+            observation.period,
+            `${observation.pcu_per_hour} PCU/h`,
+            observation.vc_ratio,
+            observation.los,
+          ];
+      const row = document.createElement("tr");
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = String(value ?? "—");
+        row.append(cell);
+      }
+      tableBody.append(row);
+    }
+  }
+  table.append(tableHead, tableBody);
+  historicalPriorObservations.replaceChildren(table);
 }
 
 async function loadNearbyOsmRoads(point) {
@@ -318,27 +362,26 @@ healthButton.addEventListener("click", async () => {
     });
 
     const body = await response.text();
-
-    let data;
-    try {
-      data = JSON.parse(body);
-    } catch {
-      data = body;
-    }
+    let data = null;
+    try { data = JSON.parse(body); } catch {}
 
     if (!response.ok) {
-      resultNode.textContent =
-        `Backend returned HTTP ${response.status} ${response.statusText}\n` +
-        (typeof data === "string"
-          ? data
-          : JSON.stringify(data, null, 2));
+      const detail = typeof data?.detail === "string" ? `: ${data.detail}` : "";
+      resultNode.textContent = `Backend check failed (HTTP ${response.status})${detail}`;
       return;
     }
 
-    resultNode.textContent =
-      typeof data === "string"
-        ? data
-        : JSON.stringify(data, null, 2);
+    if (data && typeof data === "object") {
+      const details = [];
+      if (data.status) details.push(`Status: ${data.status}`);
+      if (typeof data.model_binary_available === "boolean") {
+        details.push(`Model runtime: ${data.model_binary_available ? "available" : "unavailable"}`);
+      }
+      if (data.prototype_model_enabled) details.push("Prototype model enabled");
+      resultNode.textContent = details.join(" · ") || "Backend responded successfully.";
+    } else {
+      resultNode.textContent = "Backend responded successfully.";
+    }
   } catch (error) {
     resultNode.textContent =
       "Health check failed. The browser could not complete the request.\n" +
@@ -417,26 +460,36 @@ simulationButton.addEventListener("click", async () => {
       }),
     });
     const body = await response.text();
-    let submitted;
-    try { submitted = JSON.parse(body); } catch { submitted = { detail: body }; }
-    simulationNode.textContent = JSON.stringify(submitted, null, 2);
-    if (!response.ok) return;
+    let submitted = null;
+    try { submitted = JSON.parse(body); } catch {}
+    if (!response.ok) {
+      const detail = typeof submitted?.detail === "string" ? `: ${submitted.detail}` : "";
+      simulationNode.textContent = `Simulation request failed (HTTP ${response.status})${detail}`;
+      return;
+    }
+    if (!submitted?.job_id) {
+      simulationNode.textContent = "Simulation request was accepted without a job ID; no status can be polled.";
+      return;
+    }
+    simulationNode.textContent = "Simulation queued.";
     if (resultStatus) resultStatus.textContent = `Job queued · ${submitted.job_id}`;
-    if (response.ok && submitted.job_id) {
-      for (let attempt = 0; attempt < 30; attempt += 1) {
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        const statusResponse = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}${submitted.status_url}`, {
-          headers: { Accept: "application/json", "X-API-Key": apiKey },
-          cache: "no-store",
-        });
-        const status = await statusResponse.json();
-        simulationNode.textContent = JSON.stringify(status, null, 2);
-        if (resultStatus && ["queued", "running"].includes(status.status)) {
-          resultStatus.textContent = `Job ${status.status} · waiting for prototype output…`;
-        }
-        renderResultDashboard(status);
-        if (["completed", "failed"].includes(status.status)) break;
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const statusResponse = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}${submitted.status_url}`, {
+        headers: { Accept: "application/json", "X-API-Key": apiKey },
+        cache: "no-store",
+      });
+      if (!statusResponse.ok) {
+        simulationNode.textContent = `Could not retrieve job status (HTTP ${statusResponse.status}).`;
+        break;
       }
+      const status = await statusResponse.json();
+      simulationNode.textContent = `Simulation ${status.status}${status.error ? `: ${status.error}` : "."}`;
+      if (resultStatus && ["queued", "running"].includes(status.status)) {
+        resultStatus.textContent = `Job ${status.status} · waiting for prototype output…`;
+      }
+      renderResultDashboard(status);
+      if (["completed", "failed"].includes(status.status)) break;
     }
   } catch (error) {
     simulationNode.textContent = `Simulation request failed: ${String(error)}`;
