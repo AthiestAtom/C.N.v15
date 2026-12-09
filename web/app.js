@@ -7,6 +7,7 @@ const simulationNode = document.getElementById("request-status");
 const resultsDashboard = document.getElementById("results-dashboard");
 const resultStatus = document.getElementById("result-status");
 const kpiCards = document.getElementById("kpi-cards");
+const resultNote = document.getElementById("result-note");
 const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
@@ -421,17 +422,44 @@ function renderResultDashboard(job) {
   const result = job.result;
   resultsDashboard.hidden = false;
   renderHistoricalTrafficPrior(activeHistoricalTrafficPrior || result.context?.historical_traffic_prior);
-  resultStatus.textContent = `Job ${job.status} · ${result.model || "prototype"}`;
-  const cards = [
-    ["Roads", result.road_count],
-    ["Geometry segments", result.geometry_segment_count],
-    ["Closed roads", result.closed_road_count],
-    ["Mean tagged speed", result.tagged_speed_mean == null ? "—" : `${Number(result.tagged_speed_mean).toFixed(1)}`],
-    ["Closure fraction", `${(Number(result.metrics?.closure_fraction || 0) * 100).toFixed(1)}%`],
-    ["Weather", result.context?.weather?.temperature_c == null ? "Unavailable" : `${result.context.weather.temperature_c} °C`],
-    ["Mapped signals", result.signal_features?.mapped_signal_count ?? "—"],
-  ];
-  kpiCards.innerHTML = cards.map(([label, value]) => `<article class="kpi-card"><span>${label}</span><strong>${value}</strong></article>`).join("");
+  const isPrototype = result.model === "citynexus-chandigarh-transparent-prototype"
+    || Object.hasOwn(result, "road_count");
+  resultStatus.textContent = `Job ${job.status} · ${result.model || "model output"}`;
+  let cards;
+  if (isPrototype) {
+    cards = [
+      ["Roads", result.road_count ?? "—"],
+      ["Geometry segments", result.geometry_segment_count ?? "—"],
+      ["Closed roads", result.closed_road_count ?? "—"],
+      ["Mean tagged speed", result.tagged_speed_mean == null ? "—" : `${Number(result.tagged_speed_mean).toFixed(1)}`],
+      ["Closure fraction", result.metrics?.closure_fraction == null ? "—" : `${(Number(result.metrics.closure_fraction) * 100).toFixed(1)}%`],
+      ["Weather", result.context?.weather?.temperature_c == null ? "Unavailable" : `${result.context.weather.temperature_c} °C`],
+      ["Mapped signals", result.signal_features?.mapped_signal_count ?? "—"],
+    ];
+    if (resultNote) resultNote.textContent = "Prototype summary only; not calibrated or validated traffic output.";
+  } else {
+    cards = [
+      ["Result rows", result.rows],
+      ["Mean occupancy", result.occupancy == null ? null : `${(Number(result.occupancy) * 100).toFixed(1)}%`],
+      ["Mean speed", result.speed == null ? null : `${Number(result.speed).toFixed(1)} km/h`],
+      ["NO2 aggregate", result.no2],
+      ["CO2 aggregate", result.co2],
+    ].filter(([, value]) => value != null)
+      .map(([label, value]) => [label, typeof value === "number" ? new Intl.NumberFormat().format(value) : value]);
+    if (!cards.length) cards = [["Result data", "Available"]];
+    if (resultNote) resultNote.textContent = "Model result-file summaries. NO2 and CO2 values are aggregated by the API; units follow the source result schema.";
+  }
+  kpiCards.replaceChildren(...cards.map(([label, value]) => {
+    const card = document.createElement("article");
+    card.className = "kpi-card";
+    const labelNode = document.createElement("span");
+    labelNode.textContent = label;
+    const valueNode = document.createElement("strong");
+    valueNode.textContent = String(value ?? "—");
+    card.append(labelNode, valueNode);
+    return card;
+  }));
+  if (resultNote) resultNote.hidden = false;
 }
 
 if (roadFile) {

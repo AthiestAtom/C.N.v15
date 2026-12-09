@@ -29,7 +29,7 @@ function createElement(id) {
   };
 }
 
-async function loadApp({ cachedRoads = null } = {}) {
+async function loadApp({ cachedRoads = null, jobResult = null } = {}) {
   const elements = new Map();
   const requests = [];
   const localStorage = new Map();
@@ -76,7 +76,7 @@ async function loadApp({ cachedRoads = null } = {}) {
         status: 200,
         json: async () => ({
           status: "completed",
-          result: {
+          result: jobResult || {
             model: "citynexus-chandigarh-transparent-prototype",
             road_count: 1,
             geometry_segment_count: 1,
@@ -188,4 +188,31 @@ test("imported roads match historical counts and submit them as simulation conte
   assert.equal(elements.get("historical-prior-panel").hidden, false);
   assert.match(elements.get("historical-prior-status").textContent, /5 historical observations from Udyog Path/);
   assert.equal(elements.get("request-status").textContent, "Simulation completed.");
+});
+
+test("model result-file KPIs remain visible without exposing the raw response", async () => {
+  const { elements } = await loadApp({
+    jobResult: { rows: 24, occupancy: 0.65, speed: 32.4, no2: 1280, co2: 4300 },
+  });
+  elements.get("road-file").files = [{
+    name: "udyog-path.json",
+    text: async () => JSON.stringify({
+      osm_way_1: { name: "Udyog Path", geometry: [[30.733, 76.779], [30.734, 76.780]] },
+    }),
+  }];
+  await elements.get("road-file").listeners.change();
+  await elements.get("simulate").listeners.click();
+
+  const labels = Object.fromEntries(elements.get("kpi-cards").children.map((card) => [
+    card.children[0].textContent,
+    card.children[1].textContent,
+  ]));
+  assert.equal(labels["Result rows"], "24");
+  assert.equal(labels["Mean occupancy"], "65.0%");
+  assert.equal(labels["Mean speed"], "32.4 km/h");
+  assert.equal(labels["NO2 aggregate"], "1,280");
+  assert.equal(labels["CO2 aggregate"], "4,300");
+  assert.match(elements.get("result-note").textContent, /aggregated by the API/);
+  assert.equal(elements.get("request-status").textContent, "Simulation completed.");
+  assert.doesNotMatch(elements.get("request-status").textContent, /[{}]/);
 });
