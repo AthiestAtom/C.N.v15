@@ -1,0 +1,282 @@
+{
+  "datasets": [
+    {
+      "id": "rites-primary-survey-2011",
+      "study_year": 2011,
+      "source": "RITES Primary Survey 2011, reproduced in the Chandigarh Metro Rail DPR traffic-demand chapter",
+      "observations": [
+        {
+          "road": "Jan Marg",
+          "location": "Between Sector-9 & 10 Jan Marg",
+          "vehicles_16h": 59995,
+          "pcu_16h": 46943,
+          "morning_peak_pcu_h": 3734,
+          "evening_peak_pcu_h": 4087,
+          "peak_direction_pct": 52.71
+        },
+        {
+          "road": "Himalaya Marg",
+          "location": "Between Sector-8 & 9 Himalaya Marg",
+          "vehicles_16h": 65240,
+          "pcu_16h": 50317,
+          "morning_peak_pcu_h": 4267,
+          "evening_peak_pcu_h": 5383,
+          "peak_direction_pct": 51.05
+        },
+        {
+          "road": "Jan Marg",
+          "location": "Between Sector-16 & 17 Jan Marg",
+          "vehicles_16h": 45821,
+          "pcu_16h": 39223,
+          "morning_peak_pcu_h": 3180,
+          "evening_peak_pcu_h": 3764,
+          "peak_direction_pct": 55.92
+        },
+        {
+          "road": "Himalaya Marg",
+          "location": "Between Sector-17 & 18 Himalaya Marg",
+          "vehicles_16h": 54180,
+          "pcu_16h": 41460,
+          "morning_peak_pcu_h": 3319,
+          "evening_peak_pcu_h": 4701,
+          "peak_direction_pct": 56.55
+        },
+        {
+          "road": "Sarovar Path",
+          "location": "Between Sector-18 & 19 Sarovar Path",
+          "vehicles_16h": 47132,
+          "pcu_16h": 38427,
+          "morning_peak_pcu_h": 3145,
+          "evening_peak_pcu_h": 3468,
+          "peak_direction_pct": 56.64
+        },
+        {
+          "road": "Himalaya Marg",
+          "location": "Between Sector-43 & 44 Himalaya Marg",
+          "vehicles_16h": 51721,
+          "pcu_16h": 41205,
+          "morning_peak_pcu_h": 3999,
+          "evening_peak_pcu_h": 3735,
+          "peak_direction_pct": 58.61
+        },
+        {
+          "road": "Mohali",
+          "location": "Between Sector-61 & 62 Mohali",
+          "vehicles_16h": 37497,
+          "pcu_16h": 30654,
+          "morning_peak_pcu_h": 2469,
+          "evening_peak_pcu_h": 3381,
+          "peak_direction_pct": 50.52
+        },
+        {
+          "road": "Mohali",
+          "location": "Between Sector-68 & 79 Mohali",
+          "vehicles_16h": 4780,
+          "pcu_16h": 3966,
+          "morning_peak_pcu_h": 458,
+          "evening_peak_pcu_h": 303,
+          "peak_direction_pct": 62.45
+        },
+        {
+          "road": "Sarangpur",
+          "location": "Sarangpur",
+          "vehicles_16h": 15898,
+          "pcu_16h": 13169,
+          "morning_peak_pcu_h": 1396,
+          "evening_peak_pcu_h": 1056,
+          "peak_direction_pct": 52.15
+        },
+        {
+          "road": "Madhya Marg",
+          "location": "Between Sector-11 & 15 Madhya Marg",
+          "vehicles_16h": 51489,
+          "pcu_16h": 40253,
+          "morning_peak_pcu_h": 3152,
+          "evening_peak_pcu_h": 4074,
+          "peak_direction_pct": 58.03
+        },
+        {
+          "road": "Madhya Marg",
+          "location": "Between Sector-26 & 27 Madhya Marg",
+          "vehicles_16h": 65687,
+          "pcu_16h": 55937,
+          "morning_peak_pcu_h": 4935,
+          "evening_peak_pcu_h": 5048,
+          "peak_direction_pct": 52.74
+        },
+        {
+          "road": "Udyog Path",
+          "location": "Between Sector-27 & 30 Udyog Path",
+          "vehicles_16h": 41579,
+          "pcu_16h": 34278,
+          "morning_peak_pcu_h": 2986,
+          "evening_peak_pcu_h": 2941,
+          "peak_direction_pct": 61.99
+        },
+        {
+          "road": "Madhya Marg",
+          "location": "Before Chandigarh Railway Station crossing on Madhya Marg",
+          "vehicles_16h": 73675,
+          "pcu_16h": 70731,
+          "morning_peak_pcu_h": 5824,
+          "evening_peak_pcu_h": 5958,
+          "peak_direction_pct": 52.69
+        },
+        {
+          "road": "Sarovar Path",
+          "location": "Sarovar Path between Sec-18 &19",
+          "vehicles_16h": 78230,
+          "pcu_16h": 64799,
+          "morning_peak_pcu_h": 6888,
+          "evening_peak_pcu_h": 5461,
+          "peak_direction_pct": 53.84
+        },
+        {
+          "road": "Panchkula",
+          "location": "Between Sector-5 & 9 Panchkula",
+          "vehicles_16h": 38630,
+          "pcu_16h": 33225,
+          "morning_peak_pcu_h": 2662,
+          "evening_peak_pcu_h": 3392,
+          "peak_direction_pct": 60.89
+        },
+        {
+          "road": "Dakshin Marg",
+          "location": "Dakshin Marg before Tribune Chowk",
+          "vehicles_16h": 63492,
+          "pcu_16h": 57892,
+          "morning_peak_pcu_h": 4927,
+          "evening_peak_pcu_h": 5429,
+          "peak_direction_pct": 46.88
+        }
+      ]
+    },
+    {
+      "id": "metrocount-radar-gun-2018",
+      "study_year": 2018,
+      "source": "2018 MetroCount/Radar-Gun study of Chandigarh V-2 roads",
+      "observations": [
+        {
+          "road": "Madhya Marg",
+          "direction": "Towards PGI",
+          "period": "Morning 09:00-10:00",
+          "pcu_per_hour": 2224,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.6,
+          "los": "C"
+        },
+        {
+          "road": "Madhya Marg",
+          "direction": "Towards PGI",
+          "period": "Evening 18:00-19:00",
+          "pcu_per_hour": 2578,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.7,
+          "los": "D"
+        },
+        {
+          "road": "Madhya Marg",
+          "direction": "Towards Transport Chowk",
+          "period": "Morning 09:00-10:00",
+          "pcu_per_hour": 2344,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.7,
+          "los": "D"
+        },
+        {
+          "road": "Madhya Marg",
+          "direction": "Towards Transport Chowk",
+          "period": "Evening 12:00-13:00",
+          "pcu_per_hour": 2006,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.6,
+          "los": "C"
+        },
+        {
+          "road": "Purv Marg",
+          "direction": "Towards Tribune Chowk",
+          "period": "Morning 09:00-10:00",
+          "pcu_per_hour": 2651,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.7,
+          "los": "D"
+        },
+        {
+          "road": "Purv Marg",
+          "direction": "Towards Tribune Chowk",
+          "period": "Evening 12:00-13:00",
+          "pcu_per_hour": 2057,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.6,
+          "los": "C"
+        },
+        {
+          "road": "Purv Marg",
+          "direction": "Towards ISBT",
+          "period": "Morning 11:00-12:00",
+          "pcu_per_hour": 1405,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.4,
+          "los": "B"
+        },
+        {
+          "road": "Purv Marg",
+          "direction": "Towards ISBT",
+          "period": "Evening 17:00-18:00",
+          "pcu_per_hour": 1968,
+          "lanes": 3,
+          "design_capacity_pcu_per_hour": 3600,
+          "vc_ratio": 0.5,
+          "los": "C"
+        },
+        {
+          "road": "Udyog Path",
+          "direction": "Towards ISBT",
+          "period": "Morning 09:00-10:00",
+          "pcu_per_hour": 2792,
+          "lanes": 2,
+          "design_capacity_pcu_per_hour": 3000,
+          "vc_ratio": 0.9,
+          "los": "E"
+        },
+        {
+          "road": "Udyog Path",
+          "direction": "Towards ISBT",
+          "period": "Evening 12:00-13:00",
+          "pcu_per_hour": 1621,
+          "lanes": 2,
+          "design_capacity_pcu_per_hour": 3000,
+          "vc_ratio": 0.5,
+          "los": "C"
+        },
+        {
+          "road": "Udyog Path",
+          "direction": "Towards UIET",
+          "period": "Morning 09:00-10:00",
+          "pcu_per_hour": 1417,
+          "lanes": 2,
+          "design_capacity_pcu_per_hour": 3000,
+          "vc_ratio": 0.5,
+          "los": "C"
+        },
+        {
+          "road": "Udyog Path",
+          "direction": "Towards UIET",
+          "period": "Evening 17:00-18:00",
+          "pcu_per_hour": 2046,
+          "lanes": 2,
+          "design_capacity_pcu_per_hour": 3000,
+          "vc_ratio": 0.7,
+          "los": "D"
+        }
+      ]
+    }
+  ]
+}

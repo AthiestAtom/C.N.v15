@@ -7,7 +7,46 @@ predictions.
 """
 from __future__ import annotations
 import argparse, json
+from collections import Counter
+from statistics import mean
 from pathlib import Path
+
+
+def summarize_historical_traffic_prior(prior: dict | None) -> dict | None:
+    if not prior:
+        return None
+
+    datasets = []
+    for dataset in prior.get("datasets", []):
+        observations = dataset.get("observations", [])
+        summary = {
+            "study_year": dataset.get("study_year"),
+            "source": dataset.get("source"),
+            "observation_count": len(observations),
+        }
+        if dataset.get("study_year") == 2011:
+            for key in ("morning_peak_pcu_h", "evening_peak_pcu_h", "pcu_16h"):
+                values = [float(row[key]) for row in observations if row.get(key) is not None]
+                summary[f"mean_{key}"] = round(mean(values), 2) if values else None
+        elif dataset.get("study_year") == 2018:
+            volumes = [float(row["pcu_per_hour"]) for row in observations if row.get("pcu_per_hour") is not None]
+            ratios = [float(row["vc_ratio"]) for row in observations if row.get("vc_ratio") is not None]
+            summary["mean_pcu_per_hour"] = round(mean(volumes), 2) if volumes else None
+            summary["peak_pcu_per_hour"] = max(volumes) if volumes else None
+            summary["mean_vc_ratio"] = round(mean(ratios), 3) if ratios else None
+            summary["peak_vc_ratio"] = max(ratios) if ratios else None
+            summary["los_counts"] = dict(Counter(row["los"] for row in observations if row.get("los")))
+        datasets.append(summary)
+
+    return {
+        "status": prior.get("status", "unspecified"),
+        "matched_corridors": prior.get("matched_corridors", []),
+        "matched_road_feature_count": prior.get("matched_road_feature_count", 0),
+        "observation_count": prior.get("observation_count", 0),
+        "current_measurements": False,
+        "datasets": datasets,
+    }
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -37,11 +76,19 @@ def main() -> None:
         except (ValueError, IndexError, AttributeError):
             pass
     count = len(roads)
+    historical_prior = summarize_historical_traffic_prior(
+        (model_input.get("context") or {}).get("historical_traffic_prior")
+    )
     result = {
         "model": "citynexus-chandigarh-transparent-prototype",
         "validated": False,
-        "assumptions": {"unknown_speeds_excluded": True, "demand_data_available": False},
+        "assumptions": {
+            "unknown_speeds_excluded": True,
+            "current_traffic_data_available": False,
+            "historical_traffic_prior_available": bool(historical_prior and historical_prior["observation_count"]),
+        },
         "context": model_input.get("context") or {},
+        "historical_traffic_prior": historical_prior,
         "signal_features": {"mapped_signal_count": signal_count, "timing_data_available": False},
         "road_count": count,
         "closed_road_count": closed,

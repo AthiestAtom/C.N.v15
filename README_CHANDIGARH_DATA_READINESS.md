@@ -21,21 +21,28 @@ inspect the snapshot before using it.
 
 ## Important limitations
 - This is raw OSM source data, not a finished CITYNEXUS `road_network`/`grid` input.
-- OSM road classes are not observed traffic speeds. No traffic volumes, OD matrix,
-  population, pollution, or emissions are fabricated.
+- OSM road classes are not observed traffic speeds. Current traffic, OD matrices,
+  population, pollution, and emissions are not inferred from OSM tags.
+- `web/data/historical_traffic_priors.json` contains the Chandigarh historical
+  traffic observations bundled in `CITYNEXUS_Chandigarh_Hybrid_v18.zip`:
+  RITES primary-survey 2011 counts and MetroCount/Radar-Gun 2018 peak-hour
+  observations. When OSM road names exactly match a surveyed corridor, the
+  simulation request includes those observations and the prototype outputs
+  historical PCU volumes, V/C and LOS summaries. These are historical priors,
+  not current traffic measurements or validated predictions.
 - The [Zirakpur 2031 Master Plan report](https://www.gmada.in/documents/mp-doc-zirakpur-2031-report)
   is a relevant historical source for peak-hour counts and volume/capacity ratios at
   Patiala Chowk. The [Punjab PWD traffic-census information](https://pwssb.punjab.gov.in/wp-content/uploads/2018/03/M4.pdf)
   confirms census collection on plan and other district roads, but does not provide
   machine-readable count observations at that link. The Zirakpur report's numeric
   table, observation date, units, directions, and vehicle classes have not been
-  verified or digitized into this repository; its values are therefore not applied
-  to model estimates. The frontend passes source metadata only, explicitly marked
-  as not numerically applied. Do not treat this location-specific historic source as
-  current Chandigarh traffic or assume region-wide traffic volumes are equivalent.
+  verified or digitized into this repository, so its values are not applied. Do not
+  treat this location-specific historical source as current Chandigarh traffic or
+  assume region-wide traffic volumes are equivalent.
 - The similarly named “Traffic Summary 2024” source is for Punjab, Pakistan and is
   not valid data for Chandigarh, India.
-- No simulation is run and no impact KPI is claimed.
+- No impact KPI is claimed; the model is not calibrated or validated for current
+  conditions.
 - Next data tasks: verify boundary selection; construct line geometries keyed by OSM
   way ID; obtain defensible speed/demand/population sources; document each source,
   timestamp, units, coverage and limitations; only then implement the model adapter.

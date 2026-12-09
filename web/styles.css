@@ -129,6 +129,18 @@ pre {
   margin-bottom: 0;
 }
 
+.historical-prior-panel {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+
+.historical-prior-panel h3 {
+  margin-top: 0;
+}
+
 @media (min-width: 900px) {
   main {
     max-width: none;

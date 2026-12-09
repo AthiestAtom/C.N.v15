@@ -14,14 +14,20 @@ const locationNode = document.getElementById("location-result");
 const mapLiveStatus = document.getElementById("map-live-status");
 const weatherStatus = document.getElementById("weather-status");
 const DEFAULT_TRAFFIC_CENTER = [30.7333, 76.7794];
-const trafficPriorProvenance = {
-  status: "reference-only-not-numerically-applied",
-  region: "Zirakpur, Punjab, India",
-  location: "Patiala Chowk",
-  source: "Zirakpur 2031 Master Plan report",
-  source_url: "https://www.gmada.in/documents/mp-doc-zirakpur-2031-report",
-  limitation: "Historical peak-hour counts and volume/capacity ratios are reported in the source, but numeric values have not been verified or digitized for this prototype. They are not current Chandigarh traffic observations.",
-};
+const historicalPriorPanel = document.getElementById("historical-prior-panel");
+const historicalPriorStatus = document.getElementById("historical-prior-status");
+const historicalPriorCards = document.getElementById("historical-prior-cards");
+const historicalPriorObservations = document.getElementById("historical-prior-observations");
+let activeHistoricalTrafficPrior = null;
+const historicalTrafficDataPromise = fetch("./data/historical_traffic_priors.json", { cache: "no-store" })
+  .then(async (response) => {
+    if (!response.ok) throw new Error(`Historical traffic dataset returned ${response.status}`);
+    return response.json();
+  })
+  .catch((error) => {
+    console.error("Historical traffic dataset unavailable.", error);
+    return null;
+  });
 let mapInstance;
 let roadLayer;
 let allRoads = {};
@@ -73,6 +79,69 @@ function roadsWithinRadius(roads, centre, radiusKm = 5) {
     const geometry = road?.geometry;
     return Array.isArray(geometry) && geometry.length > 1 && distanceKm(centre, geometry[Math.floor(geometry.length / 2)]) <= radiusKm;
   }));
+}
+
+function normalizeRoadName(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function buildHistoricalTrafficPrior(roads, datasets) {
+  const roadNames = new Set(Object.values(roads).map((road) => normalizeRoadName(road?.name)).filter(Boolean));
+  const matchedDatasets = datasets.map((dataset) => ({
+    id: dataset.id,
+    study_year: dataset.study_year,
+    source: dataset.source,
+    observations: dataset.observations.filter((observation) => roadNames.has(normalizeRoadName(observation.road))),
+  })).filter((dataset) => dataset.observations.length);
+  const matchedCorridors = [...new Set(matchedDatasets.flatMap((dataset) => dataset.observations.map((observation) => observation.road)))].sort();
+  const matchedRoadNames = new Set(matchedCorridors.map(normalizeRoadName));
+  const matchedRoadFeatureCount = Object.values(roads).filter((road) => matchedRoadNames.has(normalizeRoadName(road?.name))).length;
+  const observationCount = matchedDatasets.reduce((total, dataset) => total + dataset.observations.length, 0);
+  return {
+    status: observationCount ? "historical-observations-matched" : "no-exact-corridor-match",
+    matched_corridors: matchedCorridors,
+    matched_road_feature_count: matchedRoadFeatureCount,
+    observation_count: observationCount,
+    current_measurements: false,
+    datasets: matchedDatasets,
+  };
+}
+
+function meanOf(rows, key) {
+  const values = rows.map((row) => Number(row[key])).filter(Number.isFinite);
+  return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
+}
+
+function renderHistoricalTrafficPrior(prior) {
+  if (!historicalPriorPanel || !prior) return;
+  historicalPriorPanel.hidden = false;
+  const observations = prior.datasets.flatMap((dataset) => dataset.observations);
+  const rows2011 = prior.datasets.find((dataset) => dataset.study_year === 2011)?.observations || [];
+  const rows2018 = prior.datasets.find((dataset) => dataset.study_year === 2018)?.observations || [];
+  const cards = [
+    ["Matched corridors", prior.matched_corridors.length],
+    ["Matched OSM road features", prior.matched_road_feature_count],
+    ["2011 count sites", rows2011.length],
+    ["2011 mean morning peak (PCU/h)", meanOf(rows2011, "morning_peak_pcu_h")?.toFixed(0) ?? "—"],
+    ["2011 mean evening peak (PCU/h)", meanOf(rows2011, "evening_peak_pcu_h")?.toFixed(0) ?? "—"],
+    ["2018 directional records", rows2018.length],
+    ["2018 mean volume (PCU/h)", meanOf(rows2018, "pcu_per_hour")?.toFixed(0) ?? "—"],
+    ["2018 mean V/C ratio", meanOf(rows2018, "vc_ratio")?.toFixed(2) ?? "—"],
+  ];
+  historicalPriorCards.replaceChildren(...cards.map(([label, value]) => {
+    const card = document.createElement("article");
+    card.className = "kpi-card";
+    const labelNode = document.createElement("span");
+    labelNode.textContent = label;
+    const valueNode = document.createElement("strong");
+    valueNode.textContent = String(value);
+    card.append(labelNode, valueNode);
+    return card;
+  }));
+  historicalPriorStatus.textContent = observations.length
+    ? `Using ${observations.length} historical observations from ${prior.matched_corridors.join(", ")}. These are historical priors, not current traffic readings.`
+    : "No exact OSM corridor names matched the historical datasets; no historical traffic values were applied.";
+  historicalPriorObservations.textContent = JSON.stringify(prior.datasets, null, 2);
 }
 
 async function loadNearbyOsmRoads(point) {
@@ -136,6 +205,7 @@ function renderResultDashboard(job) {
   if (!resultsDashboard || !job?.result) return;
   const result = job.result;
   resultsDashboard.hidden = false;
+  renderHistoricalTrafficPrior(activeHistoricalTrafficPrior || result.context?.historical_traffic_prior);
   resultStatus.textContent = `Job ${job.status} · ${result.model || "prototype"}`;
   const cards = [
     ["Roads", result.road_count],
@@ -313,6 +383,13 @@ simulationButton.addEventListener("click", async () => {
     simulationNode.textContent = `Unable to prepare simulation inputs: ${String(error)}`;
     return;
   }
+  const historicalTrafficData = await historicalTrafficDataPromise;
+  if (!historicalTrafficData?.datasets) {
+    simulationNode.textContent = "Historical traffic priors could not be loaded; simulation was not submitted.";
+    return;
+  }
+  activeHistoricalTrafficPrior = buildHistoricalTrafficPrior(roadNetwork, historicalTrafficData.datasets);
+  renderHistoricalTrafficPrior(activeHistoricalTrafficPrior);
   simulationButton.disabled = true;
   try {
     const now = new Date();
@@ -333,7 +410,7 @@ simulationButton.addEventListener("click", async () => {
             weekday: now.getDay(),
             weather: currentWeather || { status: "not_loaded" },
             signal_timing: { status: "not_available" },
-            historical_traffic_reference: trafficPriorProvenance,
+            historical_traffic_prior: activeHistoricalTrafficPrior,
           },
           device_location: currentLocation,
         },
