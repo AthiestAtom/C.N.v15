@@ -1,5 +1,7 @@
 # Chandigarh CityNexus v15 – Research Integration Prototype
 
+**Project report:** [40-page PDF](docs/CITYNEXUS_Chandigarh_Project_Report_40p.pdf) | [Markdown source](docs/CITYNEXUS_Chandigarh_Project_Report_40p.md)
+
 > **Current status (December 2026):** The public frontend is deployed at
 > [athiestatom.github.io/C.N.v15](https://athiestatom.github.io/C.N.v15/) and the
 > API is live on Render at

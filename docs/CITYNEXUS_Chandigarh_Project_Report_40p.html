@@ -1,0 +1,555 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CITYNEXUS Chandigarh - 40-page project report</title>
+<style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; color: #172436; font-family: Arial, Helvetica, sans-serif; }
+body { background: #e8edf2; }
+.page { position: relative; width: 8.5in; height: 11in; padding: .56in .72in .56in; margin: 18px auto;
+  background: #fff; box-shadow: 0 4px 18px #18283a22; page-break-after: always; break-after: page; overflow: hidden; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+header { height: .27in; display:flex; justify-content:space-between; color:#536579; font-size:8pt; letter-spacing:.12em;
+  border-bottom:1px solid #dce5ec; padding-bottom:.1in; font-weight:700; }
+.content { height:9.55in; overflow:hidden; padding-top:.13in; }
+.eyebrow { color:#087e8b; text-transform:uppercase; font-weight:700; font-size:8pt; letter-spacing:.14em; margin:.05in 0 .11in; }
+h1 { color:#10243a; font-size:24pt; line-height:1.12; margin:0 0 .16in; letter-spacing:-.02em; }
+.lead { color:#087e8b; font-size:12pt; font-weight:600; line-height:1.32; border-left:3px solid #20a4a8; padding-left:.13in; margin:0 0 .18in; }
+p { font-size:10.1pt; line-height:1.38; margin:0 0 .13in; }
+ul { margin:.04in 0 .16in; padding-left:.22in; }
+li { font-size:9.8pt; line-height:1.32; margin:0 0 .06in; padding-left:.02in; }
+code { font-family:Consolas, "Courier New", monospace; font-size:9pt; color:#155f68; background:#eef5f7; padding:0 2px; }
+.callout { background:#e9f5f4; border-left:3px solid #087e8b; padding:.12in .15in; margin:.13in 0 0; font-size:9.6pt; line-height:1.35; color:#194653; }
+table { width:100%; border-collapse:collapse; margin:.08in 0 .15in; font-size:8.6pt; line-height:1.22; }
+th { text-align:left; color:#fff; background:#173b55; font-size:8.2pt; }
+th, td { padding:.065in .075in; border:1px solid #d9e2e8; vertical-align:top; }
+tr:nth-child(even) td { background:#f4f7f9; }
+.chart { border:1px solid #dce5ec; border-radius:5px; padding:.12in .15in; margin:.08in 0 .16in; }
+.chart figcaption { font-size:9pt; font-weight:700; margin-bottom:.1in; color:#173b55; }
+.bar-row { margin:.06in 0; }
+.bar-label { display:flex; justify-content:space-between; font-size:8.4pt; margin-bottom:3px; }
+.bar-label strong { color:#087e8b; }
+.bar-track { height:8px; background:#e8eef2; border-radius:5px; overflow:hidden; }
+.bar-track span { display:block; height:100%; background:#20a4a8; border-radius:5px; }
+footer { position:absolute; bottom:.28in; left:.72in; right:.72in; padding-top:.08in; border-top:1px solid #dce5ec;
+  display:flex; justify-content:space-between; color:#728295; font-size:7.5pt; letter-spacing:.04em; }
+.page[data-page="1"] { color:#fff; background:linear-gradient(145deg,#10243a 0%,#174b60 66%,#087e8b 100%); }
+.page[data-page="1"] header { color:#c8e8e9; border-color:#ffffff44; }
+.page[data-page="1"] .content { display:flex; flex-direction:column; justify-content:center; height:9.4in; padding:0 .25in; }
+.page[data-page="1"] .eyebrow { color:#8ee0da; }
+.page[data-page="1"] h1 { color:#fff; font-size:42pt; max-width:6in; }
+.page[data-page="1"] .lead { color:#bfe7e7; border-color:#8ee0da; font-size:17pt; max-width:6.2in; }
+.page[data-page="1"] p, .page[data-page="1"] li { color:#edf7f8; font-size:11pt; }
+.page[data-page="1"] .callout { background:#ffffff18; border-color:#8ee0da; color:#fff; font-size:10pt; }
+.page[data-page="1"] footer { color:#d5eeee; border-color:#ffffff44; }
+@media print { body { background:#fff; } .page { margin:0; box-shadow:none; } }
+@media screen { .page { margin-bottom:18px; } }
+</style>
+</head><body><section class="page" data-page="1">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>COVER</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 01 / 40</p>
+<h1>CITYNEXUS Chandigarh</h1>
+<p class="lead">A project report on the v15 research integration prototype</p>
+<p>A 40-page technical and project report describing the web interface, road-network acquisition, historical traffic evidence, API integration, prototype outputs, deployment record, verification, limitations, and a responsible path to operational traffic estimation.</p>
+<p>Prepared from the AthiestAtom/C.N.v15 repository and its recorded deployment evidence. The report distinguishes implemented software from data not available and from functions that remain dependent on authorized provider access.</p>
+<ul><li>Project: CITYNEXUS Chandigarh v15</li><li>Report cut-off: 09 December 2026</li><li>Repository revision: 674452d075f533b4b176ef1d7673a4591fbb5c85</li><li>Primary deliverable: a deployed research frontend and API integration shell</li></ul>
+<aside class="callout">Research prototype only. This repository does not contain the proprietary CITYNEXUS model executable, and this report does not claim calibrated or current traffic predictions.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>01 / 40</span></footer>
+</section>
+<section class="page" data-page="2">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 02 / 40</p>
+<h1>Document control and reading guide</h1>
+<p class="lead">The report is an evidence-led snapshot, not an endorsement of predictive accuracy.</p>
+<p>The document is organized so readers can move from the project question to the system architecture, data lineage, implementation, verification, and next-step decisions. Each page is designed as a standalone report page; the accompanying PDF is checked to contain exactly 40 pages.</p>
+<p>The evidence cut-off is the repository state at revision 674452d, plus GitHub Actions run 48224620911. Files and outcomes are described only to the extent they are visible in the repository or deployment record. External service availability was not independently probed for this report.</p>
+<ul><li>Opening pages: executive overview, project context, goals, and boundaries.</li><li>System pages: architecture, user flow, OSM acquisition, and the empty-road defect.</li><li>Data pages: historical traffic evidence, matching, aggregation, and provenance.</li><li>Implementation pages: API, model boundary, prototype, verification, deployment, and operations.</li><li>Closing pages: limitations, risk, data plan, roadmap, conclusions, and references.</li></ul>
+<aside class="callout">Status labels: implemented means present in the repository; verified means covered by a focused test or a recorded workflow; planned means not yet established as operational.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>02 / 40</span></footer>
+</section>
+<section class="page" data-page="3">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 03 / 40</p>
+<h1>Executive summary</h1>
+<p class="lead">The v15 work converts a broken frontend and unusable empty-road submission into a functioning, transparent integration prototype.</p>
+<p>The project is a Chandigarh-focused research prototype around a CITYNEXUS mobility-model interface. The frontend is deployed through GitHub Pages; a FastAPI service accepts authenticated simulation requests and queues work. The core provider-controlled executable is not included. Therefore, deployment of the interface is not equivalent to delivery of genuine CITYNEXUS simulation results.</p>
+<p>The interface now obtains OpenStreetMap road geometry around central Chandigarh by default, blocks submissions when there are no acquired road features, and supplies historical observations when OSM road names match surveyed corridors. Historical summaries are reported separately from current/live values. Health and job responses are presented as readable status text rather than raw JSON.</p>
+<p>Project status at a glance: The status matrix separates the working integration surface from the unavailable model and unverified live measurements.</p>
+<p>This project is at a research-integration stage. It demonstrates how data, request handling, and user-facing results can be connected without disguising gaps in the evidence. It does not represent an official government traffic service or an official DestinE service.</p>
+<table><thead><tr><th>Area</th><th>Evidence-based status</th><th>Interpretation</th></tr></thead><tbody><tr><td>Frontend</td><td>Deployed</td><td>Pages workflow run 48224620911 succeeded.</td></tr><tr><td>Road geography</td><td>Implemented</td><td>OSM ways acquired for a bounded Chandigarh-area request.</td></tr><tr><td>Historical traffic</td><td>Integrated as prior</td><td>2011 and 2018 observations can be matched and summarized.</td></tr><tr><td>API integration</td><td>Implemented</td><td>FastAPI health, authenticated submit, and job status endpoints.</td></tr><tr><td>CITYNEXUS runtime</td><td>Unavailable here</td><td>No provider binary is present in the repository.</td></tr><tr><td>Current calibrated output</td><td>Not established</td><td>No current count/GPS calibration or validation evidence.</td></tr></tbody></table>
+<ul><li>Historical inputs: 16 RITES 2011 site records and 12 2018 directional peak records.</li><li>Historical matching: normalized exact corridor-name match, not spatial or fuzzy matching.</li><li>Prototype output: descriptive metrics and provenance, not traffic flow prediction.</li><li>Latest Pages deployment: run 48224620911 completed successfully for revision 674452d.</li></ul>
+<aside class="callout">The most important unresolved dependency is authorized access to the actual model runtime and valid local demand/grid inputs. A successful Pages deployment validates publishing of frontend files. It does not validate the backend runtime, traffic model, or any transport KPI.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>03 / 40</span></footer>
+</section>
+<section class="page" data-page="4">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 04 / 40</p>
+<h1>Background and project context</h1>
+<p class="lead">The work adapts a mobility-model integration contract to a Chandigarh research use case.</p>
+<p>The repository contains Python input/output adapters, a FastAPI wrapper, a browser map and simulation form, a transparent prototype simulator, historical traffic files, and deployment workflows. The initial intent was to connect Chandigarh road inputs to an existing CITYNEXUS mobility model and show model outputs in a dashboard.</p>
+<p>A key architectural fact changes how the project must be described: provider documentation says the CITYNEXUS model core is not open source or portable by design. The repository has an integration shell and reference contracts, not the proprietary executable. That distinction governs the report&#x27;s claims, test approach, UI wording, and recommendations.</p>
+<ul><li>Geographic focus: Chandigarh and nearby corridors where project data explicitly supports a match.</li><li>Primary audience: project maintainers, academic reviewers, and data collaborators.</li><li>Technical concern: connect observed and sourced inputs without converting them into unsupported live estimates.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>04 / 40</span></footer>
+</section>
+<section class="page" data-page="5">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 05 / 40</p>
+<h1>Problem statement and user need</h1>
+<p class="lead">Users need useful traffic-related outputs, but the available data and runtime do not support an honest live simulation claim.</p>
+<p>The practical need is to understand corridor conditions and test possible mobility scenarios. Users expect a map, a clear path to submit a request, and interpretable results. The first implementation had frontend parsing/visibility problems and could submit an empty road network when location was not supplied, causing the API validation error <code>road_network must contain acquired road features</code>.</p>
+<p>The data problem is separate: there was no verified statewide live Punjab feed that could be treated as Chandigarh traffic. A location-specific Zirakpur report and a Punjab PWD census description were not sufficient to fabricate numeric current traffic. Instead, the repository&#x27;s Chandigarh-specific historical observations provide defensible, bounded reference outputs.</p>
+<ul><li>Make the interface usable and prevent invalid submissions.</li><li>Use historical values as historical values, with year, source, units, and caveats.</li><li>Keep current traffic, historical reference data, and model-generated predictions distinct.</li></ul>
+<aside class="callout">The project solves the integration and transparency problem first. It does not solve the absence of an authorized model binary or current traffic observations.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>05 / 40</span></footer>
+</section>
+<section class="page" data-page="6">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 06 / 40</p>
+<h1>Objectives and measurable outcomes</h1>
+<p class="lead">The implementation targets reliability and traceability rather than claiming predictive performance.</p>
+<p>The completed frontend changes repair a JavaScript parsing failure, expose the result area when appropriate, acquire default Chandigarh road features, and give readable status messages. The data change bundles the available observations, performs deterministic corridor matching, and summarizes metrics through the prototype path.</p>
+<p>Verification focuses on whether the correct input shape and status are produced, whether historical rows are matched and summarized as expected, and whether the site can deploy. There is no benchmark against a current observed traffic dataset, so model accuracy metrics such as MAE or RMSE are not reported.</p>
+<p>Scope and exclusions: The scope is the v15 integration prototype and its Chandigarh-specific historical traffic output.</p>
+<p>In scope are browser-side OSM road acquisition, API request validation, historical-prior matching, prototype summaries, user-facing status/results, and GitHub Pages deployment. The backend code provides authenticated queued execution and attempts to invoke either the model executable or the explicitly enabled prototype.</p>
+<p>Out of scope are acquiring proprietary binaries, bypassing provider controls, producing current traffic estimates from old observations, creating an unsupported Punjab-wide extrapolation, or claiming government authorization. XAI/flood endpoints and a production persistent queue are also not delivered as complete end-to-end features.</p>
+<ul><li>Acceptance: empty acquired-road input is stopped before API submission.</li><li>Acceptance: matched historical values retain source year and are not labeled current.</li><li>Acceptance: UI does not expose raw health or job JSON.</li><li>Acceptance: the Pages workflow for the final frontend revision succeeds.</li><li>Included: road geography and historical count data.</li><li>Not included: a validated OD matrix, time-updated traffic sensor feed, or validated emissions model.</li><li>Not included: verified numeric digitization of the Zirakpur report table.</li></ul>
+<aside class="callout">The prototype&#x27;s historical traffic summary is useful output, but it is not a substitute for a live or calibrated prediction.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>06 / 40</span></footer>
+</section>
+<section class="page" data-page="7">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 07 / 40</p>
+<h1>System context and components</h1>
+<p class="lead">The system is a browser-to-API integration with two possible execution paths behind the API.</p>
+<p>The browser loads the static application from GitHub Pages. It requests road geometry from the OpenStreetMap Overpass service, optionally obtains location/weather context, reads historical-prior JSON from the same site, and sends a structured request to the configured API. The API requires a runtime API key for simulation submission and status polling.</p>
+<p>The worker stores the payload to the model-input path and selects the proprietary executable when present. If not present, it can select the transparent prototype only when <code>USE_PROTOTYPE_MODEL=true</code>; otherwise the job fails explicitly. This dual path must remain visible in operational descriptions.</p>
+<ul><li>Browser: <code>web/index.html</code>, <code>web/app.js</code>, <code>web/styles.css</code>, and data assets.</li><li>Service: <code>mobility_model_api/api/app.py</code> and input/output adapters.</li><li>Prototype: <code>prototype_simulator.py</code>; never represented as the genuine model.</li><li>External services: Overpass, optional Open-Meteo, GitHub Pages, configured API host.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>07 / 40</span></footer>
+</section>
+<section class="page" data-page="8">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 08 / 40</p>
+<h1>Architecture at a glance</h1>
+<p class="lead">A small integration architecture is easier to explain when each boundary is explicit.</p>
+<p>The map and request flow do not directly calculate traffic assignment. The frontend prepares a road-feature object, a scenario, and context. The API validates required sections, writes the input file, and schedules execution. The worker produces a result summary from a prototype JSON file or a model ZIP archive.</p>
+<p>Each arrow has a contract and failure mode. OSM failures leave no road features; API-key configuration can block submission; queue state is held in memory; the model binary may not exist; ZIP outputs may not exist; historical names may not match the OSM data.</p>
+<figure class="chart"><figcaption>Request and result path</figcaption><div class="bar-row"><div class="bar-label">Browser UI <strong>map, form, historical panel</strong></div><div class="bar-track"><span style="width:100.0%"></span></div></div><div class="bar-row"><div class="bar-label">OSM + prior data <strong>road geometry and source observations</strong></div><div class="bar-track"><span style="width:82.0%"></span></div></div><div class="bar-row"><div class="bar-label">FastAPI <strong>validate, authenticate, queue</strong></div><div class="bar-track"><span style="width:67.0%"></span></div></div><div class="bar-row"><div class="bar-label">Worker path <strong>provider binary OR opt-in prototype</strong></div><div class="bar-track"><span style="width:48.0%"></span></div></div><div class="bar-row"><div class="bar-label">Dashboard <strong>summaries, status, provenance</strong></div><div class="bar-track"><span style="width:31.0%"></span></div></div></figure>
+<aside class="callout">Keep source acquisition, simulation execution, and UI visualization as separate layers in future extensions.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>08 / 40</span></footer>
+</section>
+<section class="page" data-page="9">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 09 / 40</p>
+<h1>Frontend interaction flow</h1>
+<p class="lead">The interface supports backend health checks and explicit simulation requests.</p>
+<p>The page displays the configured API base URL, a health-check action, a Chandigarh map, device-location controls, a source note, a runtime-entered API key, a simulation action, and a results dashboard. The key is typed at runtime and is not embedded in static <code>config.js</code> or stored by the page.</p>
+<p>Before submission the app prepares a non-empty road map, loads the historical dataset, finds matching corridors, and renders the historical summary. It then posts the request and polls the job endpoint. The health and job panels show short status/error text, while the result dashboard displays summary cards and matched historical observations as a table.</p>
+<ul><li>Health state: concise backend status and runtime availability.</li><li>Simulation state: preparing, queued, running, completed, failed, or status-retrieval error.</li><li>Result state: model/prototype summary and a separate historical-prior section.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>09 / 40</span></footer>
+</section>
+<section class="page" data-page="10">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 10 / 40</p>
+<h1>Map and road-network representation</h1>
+<p class="lead">OpenStreetMap contributes road geography, not traffic measurements.</p>
+<p>The browser requests highway ways with geometry from Overpass, creates stable request keys such as <code>osm_way_&lt;way id&gt;</code>, and retains OSM identifiers, road names, highway classes, speed tags, and coordinate arrays. The map draws line features and uses tagged speed/closure styling where available.</p>
+<p>The displayed road geometry is a basemap/input scaffold. A speed tag is not an observed travel speed; road class is not traffic volume; the presence of a mapped traffic signal is not signal timing. The page labels the map as road geography and explicitly avoids implying that OSM supplies live traffic.</p>
+<ul><li>Default acquisition center: central Chandigarh coordinates in the frontend.</li><li>Query extent: a bounding box derived from an approximate 5 km offset.</li><li>Device-location mode filters features by midpoint distance within 5 km.</li><li>User-provided road JSON is supported through advanced inputs.</li></ul>
+<aside class="callout">OSM map coverage and tags should be quality-checked before any model input is treated as authoritative.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>10 / 40</span></footer>
+</section>
+<section class="page" data-page="11">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 11 / 40</p>
+<h1>Road acquisition and input preparation</h1>
+<p class="lead">Default acquisition removes the dependency on location permission for obtaining a first road network.</p>
+<p>On application startup, the frontend requests roads around central Chandigarh. Before a simulation it checks the acquired road object; if empty, it performs another attempt around either the user&#x27;s location or the default center. Road inputs are filtered around device location when that location is active.</p>
+<p>The payload includes the <code>road_network</code>, <code>grid</code>, and <code>scenario</code> sections. The current browser supplies an empty grid when there is no device location or a small location context when there is one. The backend requires those top-level sections to be dictionaries and requires scenario <code>day type</code> and <code>time slots</code> lists.</p>
+<p>The empty-road defect and its resolution: The reported validation error was caused by a missing acquisition path, not by an incorrect API key.</p>
+<p>Earlier, road acquisition depended on device geolocation. A user who entered the API key but did not grant location could reach submission with an empty <code>road_network</code>. The FastAPI validator correctly rejected that request with HTTP 422 and the detail <code>road_network must contain acquired road features</code>.</p>
+<p>The frontend now starts with central Chandigarh acquisition, retries before submission if necessary, and refuses to call the API when the road map is still empty. It gives an actionable message to retry OSM acquisition or import acquired road JSON. The backend validator remains in place as a defense-in-depth contract check.</p>
+<ul><li>Road object keys are derived from OSM way identifiers.</li><li>Scenario day and hour are derived from the browser&#x27;s local clock.</li><li>Historical priors are attached under context for transparent reporting.</li><li>The backend validates that at least one road feature is present.</li><li>Root cause: no default roads when device geolocation was absent.</li><li>Frontend correction: default OSM retrieval plus a pre-submit non-empty check.</li><li>Backend protection: reject empty road feature objects.</li><li>Verification: focused browser-side harness covered acquisition and empty-network behavior.</li></ul>
+<aside class="callout">The input error is addressed at both the source and API boundary; a temporary key cannot substitute for roads.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>11 / 40</span></footer>
+</section>
+<section class="page" data-page="12">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 12 / 40</p>
+<h1>Historical data strategy</h1>
+<p class="lead">Historical observations are used to generate historical outputs, not to masquerade as current demand.</p>
+<p>The project bundles Chandigarh traffic records from two study periods. Exact normalized road-name matches connect observations to OSM road features. The matched observations are passed as explicit historical context; the frontend shows the matched count, study years, volume/peak/V/C metrics, and table rows.</p>
+<p>The prototype summarizes those source records. It does not time-adjust them, infer missing demand, train a predictive model, or convert an historical PCU value into a current 2026 value. This separation is the principal data-integrity rule for the project.</p>
+<ul><li>2011: RITES Primary Survey records reproduced in the Chandigarh Metro Rail DPR traffic-demand chapter.</li><li>2018: MetroCount/Radar-Gun directional peak observations for Chandigarh V-2 roads.</li><li>Unit: PCU/h for peak/directional volumes; capacity and V/C fields only in 2018 rows.</li></ul>
+<aside class="callout">Historical priors contribute concrete, source-labeled output. They do not prove the proprietary CITYNEXUS engine consumes or calibrates on arbitrary context fields.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>12 / 40</span></footer>
+</section>
+<section class="page" data-page="13">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 13 / 40</p>
+<h1>2011 RITES count dataset</h1>
+<p class="lead">The local data file contains 16 RITES primary-survey records with site-level daily and peak information.</p>
+<p>Each record identifies a road and a count location, 16-hour vehicle and PCU totals, morning and evening peak PCU per hour, and a peak-direction share. The dataset includes Jan Marg, Himalaya Marg, Sarovar Path, Madhya Marg, Udyog Path, Dakshin Marg, Mohali, Sarangpur, and Panchkula sites.</p>
+<p>Across all 16 rows, the descriptive arithmetic mean is 49,690.38 vehicles per 16 hours and 41,404.94 PCU per 16 hours. The mean morning peak is 3,583.81 PCU/h and the mean evening peak is 3,886.31 PCU/h. These are row-level summaries, not weighted network totals or a representative present-day average.</p>
+<figure class="chart"><figcaption>Mean peak volumes across 16 2011 rows</figcaption><div class="bar-row"><div class="bar-label">Morning peak <strong>3,583.81 PCU/h</strong></div><div class="bar-track"><span style="width:92.2%"></span></div></div><div class="bar-row"><div class="bar-label">Evening peak <strong>3,886.31 PCU/h</strong></div><div class="bar-track"><span style="width:100.0%"></span></div></div></figure>
+<aside class="callout">The count dates, sampling design, and exact observation timing need source-document verification before trend or forecast use.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>13 / 40</span></footer>
+</section>
+<section class="page" data-page="14">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 14 / 40</p>
+<h1>2018 directional peak dataset</h1>
+<p class="lead">The 2018 file contains 12 directional observations on Madhya Marg, Purv Marg, and Udyog Path.</p>
+<p>Rows include a direction, an identified morning or evening time window, PCU per hour, lane count, design capacity, V/C ratio, and Level of Service. Across the 12 records, the mean volume is 2,092.42 PCU/h; the minimum is 1,405 and the maximum is 2,792 PCU/h. The arithmetic mean V/C is 0.62, ranging from 0.4 to 0.9.</p>
+<p>LOS row counts are six C, four D, one B, and one E. These counts describe the bundled dataset only. Time windows vary by corridor and direction, so a dataset-wide average should not be read as a synchronized peak snapshot.</p>
+<p>Comparability and unit discipline: The 2011 and 2018 datasets are complementary but should not be concatenated as if they were one survey.</p>
+<p>The 2011 file emphasizes count-site and daily totals plus peak-hour values. The 2018 file provides direction-specific PCU/h and capacity/LOS fields. Their methods, dates, locations, and time-window definitions differ. The project keeps them in separate dataset objects and computes year-specific summaries.</p>
+<p>PCU (passenger car unit) is a normalized traffic-volume unit, not a count of individual vehicles. A V/C ratio compares volume with capacity under a stated capacity assumption; it is not a directly observed congestion time. LOS is a categorical source result, not a universal traffic score independent of methodology.</p>
+<table><thead><tr><th>Study field</th><th>Observed summary</th><th>Interpretive limit</th></tr></thead><tbody><tr><td>Records</td><td>12 directional rows</td><td>Not 12 distinct intersections.</td></tr><tr><td>Volume</td><td>Mean 2,092.42 PCU/h</td><td>Arithmetic row mean.</td></tr><tr><td>V/C</td><td>Mean 0.62; range 0.4-0.9</td><td>Capacity basis is source-specific.</td></tr><tr><td>LOS</td><td>C:6, D:4, B:1, E:1</td><td>No current-year interpretation.</td></tr></tbody></table>
+<ul><li>Do not add 2011 PCU totals to 2018 directional rates.</li><li>Do not infer annual growth from two non-equivalent dataset snapshots.</li><li>Do not re-label historical count records as current traffic.</li><li>Preserve study year, direction/site, period, and source with any display.</li></ul>
+<aside class="callout">The dashboard&#x27;s 2011 and 2018 cards are separate descriptive summaries, not a merged time series.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>14 / 40</span></footer>
+</section>
+<section class="page" data-page="15">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 15 / 40</p>
+<h1>Provenance and data lineage</h1>
+<p class="lead">Data lineage is intentionally traceable from bundled source files to visible historical outputs.</p>
+<p>The project archive <code>CITYNEXUS_Chandigarh_Hybrid_v18.zip</code> contains source CSVs under <code>v18work/data/calibration/</code>. The repository JSON is a transcription of 16 RITES 2011 records and 12 MetroCount/Radar-Gun 2018 rows. <code>web/data/README.md</code> documents the source families, units, caveats, and corridor-matching behavior.</p>
+<p>On load, the browser fetches <code>web/data/historical_traffic_priors.json</code>. It filters each dataset to observations whose normalized corridor names match names in the acquired road features. The matched object is inserted into request context and is also rendered on the results screen. The prototype emits a year-specific summary of the matched rows.</p>
+<ul><li>Source archive: <code>CITYNEXUS_Chandigarh_Hybrid_v18.zip</code>.</li><li>Normalized data: <code>web/data/historical_traffic_priors.json</code>.</li><li>Method documentation: <code>web/data/README.md</code>.</li><li>Summary logic: <code>summarize_historical_traffic_prior()</code> in <code>prototype_simulator.py</code>.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>15 / 40</span></footer>
+</section>
+<section class="page" data-page="16">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 16 / 40</p>
+<h1>Corridor matching method</h1>
+<p class="lead">Matching is deterministic, lightweight, and deliberately conservative.</p>
+<p>The frontend lowercases names, replaces runs of non-ASCII letters/digits with spaces, trims the result, and compares normalized equality. A prior row is included only when its <code>road</code> field matches an OSM feature&#x27;s <code>name</code>. Matched corridor names and the count of matched road features are included in the prior object.</p>
+<p>This mechanism is not spatial conflation. It does not compare the survey site&#x27;s coordinates with the OSM line, does not account for renamed corridors, and does not disambiguate duplicated names across different locations. A name match means a candidate corridor-level association, not proof that the count station lies on every matched OSM segment.</p>
+<ul><li>Strength: avoids broad fuzzy matches that could silently attach counts to unrelated roads.</li><li>Weakness: misses spelling variants, abbreviations, and renamed routes.</li><li>Next step: add reviewed alias mappings and site coordinates with explicit provenance.</li><li>Acceptance check: report both matched corridor and matched feature counts.</li></ul>
+<aside class="callout">Exact normalized name matching reduces false positives but cannot establish segment-level spatial identity.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>16 / 40</span></footer>
+</section>
+<section class="page" data-page="17">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 17 / 40</p>
+<h1>Example: Udyog Path historical outputs</h1>
+<p class="lead">A concrete Udyog Path match demonstrates what the prototype currently produces from source records.</p>
+<p>The 2011 data contains one Udyog Path count site between Sector-27 and Sector-30: 2,986 PCU/h in the morning peak and 2,941 PCU/h in the evening peak. In the 2018 file, four directional records are associated with Udyog Path. The largest listed directional rate is 2,792 PCU/h toward ISBT in the 09:00-10:00 morning period, with V/C 0.9 and LOS E.</p>
+<p>When the OSM road network includes a matching Udyog Path name, the current prototype test expects five matched observations across the two years, 2,986 as the 2011 mean morning peak for this corridor, and the 2018 maximum volume/V/C values above. These are source-record summaries, not estimated 2026 conditions.</p>
+<table><thead><tr><th>Source year</th><th>Record</th><th>Reported value</th><th>Status</th></tr></thead><tbody><tr><td>2011</td><td>Sector-27/30 site morning peak</td><td>2,986 PCU/h</td><td>Historical count</td></tr><tr><td>2011</td><td>Sector-27/30 site evening peak</td><td>2,941 PCU/h</td><td>Historical count</td></tr><tr><td>2018</td><td>Toward ISBT, 09:00-10:00</td><td>2,792 PCU/h</td><td>Historical directional record</td></tr><tr><td>2018</td><td>Same directional row</td><td>V/C 0.9; LOS E</td><td>Source capacity classification</td></tr></tbody></table>
+<aside class="callout">The focused test in <code>tests/test_prototype_simulator.py</code> checks this Udyog Path aggregation.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>17 / 40</span></footer>
+</section>
+<section class="page" data-page="18">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 18 / 40</p>
+<h1>Punjab sources and a rejected shortcut</h1>
+<p class="lead">Punjab sources are useful research context, but they do not supply defensible statewide current traffic values here.</p>
+<p>Punjab PWD material confirms traffic censuses on plan and district roads. The Zirakpur 2031 Master Plan report is relevant to historical peak counts and V/C near Patiala Chowk, including Chandigarh-facing routes. The numeric table, observation metadata, and machine-readable values were not verified and transcribed into this repository.</p>
+<p>A search result titled “Traffic Summary 2024” was identified as Punjab, Pakistan, not Punjab, India. It is not appropriate for Chandigarh. Even a verified Zirakpur count would be a location- and time-specific historical observation; it would not prove equivalent traffic across Punjab or Chandigarh.</p>
+<ul><li>Punjab PWD census information: collection context; not a usable count API in the cited document.</li><li>Zirakpur 2031 plan: historical reference; numeric table not digitized in this prototype.</li><li>Punjab/Pakistan traffic summary: excluded as geographically incorrect.</li><li>Applied data: Chandigarh RITES 2011 and MetroCount/Radar-Gun 2018 rows bundled in the project archive.</li></ul>
+<aside class="callout">No Zirakpur numbers are fabricated or applied. The available Chandigarh observations generate the current historical summary outputs.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>18 / 40</span></footer>
+</section>
+<section class="page" data-page="19">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 19 / 40</p>
+<h1>API surface and request lifecycle</h1>
+<p class="lead">The service exposes a public health endpoint and API-key-protected job submission/status endpoints.</p>
+<p><code>GET /health</code> reports whether the configured model binary exists, whether the prototype mode is enabled, and how many jobs are queued. <code>POST /simulate</code> accepts the simulation envelope, authenticates <code>X-API-Key</code>, validates the required model sections, creates a job identifier, and returns HTTP 202. <code>GET /simulate/{job_id}</code> exposes job state using the same API key.</p>
+<p>The worker runs asynchronously in a <code>ThreadPoolExecutor</code>. It stores the model input JSON, invokes the binary or prototype path, and updates in-memory state. If execution succeeds, the service looks for prototype KPI JSON first, then a result ZIP; if neither exists, the completed job can have no result summary.</p>
+<ul><li>Statuses in the current API worker: queued, running, completed, failed.</li><li>Simulation response includes a job ID and status URL.</li><li>Unknown job IDs return 404.</li><li>Flood-model and XAI request paths return 501 in this API wrapper.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>19 / 40</span></footer>
+</section>
+<section class="page" data-page="20">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 20 / 40</p>
+<h1>Input contract and validation</h1>
+<p class="lead">Input validation prevents structurally invalid runs from reaching the worker.</p>
+<p>The outer Pydantic payload includes <code>simulation_id</code> (user and prediction identifiers), <code>mobility_model_input</code>, and optional flags. Identifier strings are restricted to letters, digits, underscore, and hyphen with length bounds. The inner mobility payload must contain dictionary-valued <code>road_network</code>, <code>grid</code>, and <code>scenario</code> sections.</p>
+<p>The backend requires a non-empty road network. The scenario must contain list-valued <code>day type</code> and <code>time slots</code>. The web client currently fills the day/hour from browser-local time and sends location/weather/signal/prior context alongside the model sections.</p>
+<table><thead><tr><th>Field</th><th>Requirement</th><th>Project note</th></tr></thead><tbody><tr><td>road_network</td><td>Object with &gt;=1 feature</td><td>Acquired OSM/user input; empty rejected.</td></tr><tr><td>grid</td><td>Object</td><td>Current client uses limited context, not a full demand grid.</td></tr><tr><td>scenario</td><td>Object with day/time lists</td><td>Browser-local hour/day in current UI.</td></tr><tr><td>simulation_id</td><td>Validated ID pair</td><td>Used in deterministic input/output paths.</td></tr><tr><td>X-API-Key</td><td>Required for submit/status</td><td>Runtime-entered; never ship as a static key.</td></tr></tbody></table>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>20 / 40</span></footer>
+</section>
+<section class="page" data-page="21">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 21 / 40</p>
+<h1>Asynchronous jobs and state</h1>
+<p class="lead">The job queue is intentionally simple but is not yet a durable production queue.</p>
+<p>Job metadata is held in a process-local dictionary protected by a threading lock, and work runs in a thread pool. The default maximum concurrency is one. A process restart loses queued and completed job records; multiple service replicas would not share state. There is no persistent task broker or durable result index in the current app.</p>
+<p>The browser polls the job status endpoint at a two-second interval for up to 30 attempts. It summarizes each status and stops on completed or failed. Network errors and unsuccessful HTTP responses are surfaced to the user rather than presenting response JSON.</p>
+<ul><li>Useful for a single-instance prototype and integration testing.</li><li>Not sufficient for horizontally scaled or restart-resilient job processing.</li><li>Future production design should use a durable queue and shared job store.</li><li>Apply expiry, access control, and output retention rules before public scale-up.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>21 / 40</span></footer>
+</section>
+<section class="page" data-page="22">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 22 / 40</p>
+<h1>Authentication and data protection</h1>
+<p class="lead">Simulation requests fail closed when server-side API-key configuration is missing.</p>
+<p>The API compares the supplied <code>X-API-Key</code> to <code>CITYNEXUS_API_KEY</code> using constant-time comparison. If the server key is not configured, simulation access returns HTTP 503; missing or invalid client keys return HTTP 401. Health remains public. CORS origins are configurable through <code>CORS_ORIGINS</code>, though the current default is permissive.</p>
+<p>The frontend prompts for a key at runtime and does not put a secret in <code>web/config.js</code>. This is a necessary baseline, not a complete security architecture: rate limits, per-user identity, secret rotation, audit policy, and persistent job authorization require operational design.</p>
+<ul><li>Keep real secrets in the hosting platform&#x27;s secret manager.</li><li>Use an explicit Pages origin in CORS for a restricted deployment.</li><li>Do not log API keys or include them in report artifacts.</li><li>Review user-location consent, retention, and external API disclosure.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>22 / 40</span></footer>
+</section>
+<section class="page" data-page="23">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 23 / 40</p>
+<h1>Input/output adapters</h1>
+<p class="lead">The repository preserves the file-based adapter contract expected by the mobility model.</p>
+<p><code>store_input_file()</code> creates parent directories and serializes JSON. <code>derive_input_file_path()</code> uses simulation identifiers to form a stable input path. Output helpers can inspect result ZIP archives, read GeoJSON into a GeoDataFrame, filter by time window, locate the newest result, and filter spatial extents.</p>
+<p>These adapters prepare interoperability; they do not recreate the model. The real output path is only usable when an actual result ZIP exists. In the prototype branch, the service reads <code>prototype_kpis.json</code> generated by the separate transparent script.</p>
+<ul><li>Input: road changes, grid, scenario, and context.</li><li>Reference result fields in model documentation: occupancy, speed, NO2, CO2, time window, geometry.</li><li>Prototype result fields are different and explicitly identify the prototype.</li><li>Do not mix prototype KPIs with genuine model result schema without explicit labeling.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>23 / 40</span></footer>
+</section>
+<section class="page" data-page="24">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 24 / 40</p>
+<h1>The proprietary model boundary</h1>
+<p class="lead">The repository cannot claim to execute the real CITYNEXUS model without the provider-controlled binary.</p>
+<p>The API default path expects <code>MODEL_BIN_PATH</code>, defaulting to <code>/run_mobility_model</code>. The checked-in Dockerfile sets that path but does not copy an executable into the image. Project documentation states the core is not open source/portable by design and that provider authorization is required.</p>
+<p>When the binary is absent and prototype mode is disabled, worker execution fails with a clear missing-file condition. That failure is a truthful signal. A successful frontend deployment, valid API response, or historical summary is not evidence that genuine model execution occurred.</p>
+<ul><li>Do not attempt to bypass access controls or extract unauthorized provider artifacts.</li><li>Request an authorized runtime, license, documented API, or approved deployment from the provider.</li><li>Until then, label outputs as prototype/historical and avoid genuine-model claims.</li></ul>
+<aside class="callout">The missing runtime is a project dependency and governance boundary, not a frontend defect.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>24 / 40</span></footer>
+</section>
+<section class="page" data-page="25">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 25 / 40</p>
+<h1>Transparent prototype behavior</h1>
+<p class="lead">The prototype computes descriptive network and historical summaries from the request; it is not a traffic assignment engine.</p>
+<p><code>prototype_simulator.py</code> counts road features, closed roads, geometry segments, and mapped signals; it computes a closure fraction and a mean of available OSM speed tags. It records that current traffic is unavailable and that outputs are unvalidated. It summarizes matched historical source rows by year, including means, peaks, V/C, and LOS counts.</p>
+<p>Unknown speed tags are excluded rather than imputed. The prototype does not predict speed from live conditions, generate demand, simulate vehicle paths, estimate emissions, or claim calibration. Its purpose is to exercise the API-to-output path and generate honest summary data from available inputs.</p>
+<ul><li>Model identifier: <code>citynexus-chandigarh-transparent-prototype</code>.</li><li>Validation flag: false.</li><li>Current measurements available: false.</li><li>Historical prior available: true only when matched observations exist.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>25 / 40</span></footer>
+</section>
+<section class="page" data-page="26">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 26 / 40</p>
+<h1>Results presentation and raw-response removal</h1>
+<p class="lead">The UI now favors user-facing status and explanatory tables over machine-oriented JSON dumps.</p>
+<p>The health action parses the response internally and renders a small status summary, model-runtime availability, and prototype-enabled state. Simulation submission and polling show readable queued/running/completed/failed messages and concise error details. The visible raw response disclosure and raw JSON output containers have been removed.</p>
+<p>Matched source observations now render as a table with year, corridor, site or direction, period, volume, V/C, and LOS. The page uses live-region status semantics for assistive technology. The prototype note explicitly warns that its estimate is not calibrated or validated traffic output.</p>
+<ul><li>Raw backend JSON is still exchanged over HTTP but is not printed as page output.</li><li>Historical data remains inspectable in human-readable form.</li><li>Errors retain relevant status/detail without dumping the entire response object.</li><li>The API key is a password input and is not persisted by the frontend.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>26 / 40</span></footer>
+</section>
+<section class="page" data-page="27">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 27 / 40</p>
+<h1>Verification and test evidence</h1>
+<p class="lead">Verification combines focused Python tests, frontend smoke checks, syntax checks, and a real Pages deployment.</p>
+<p>The focused prototype test selects Udyog Path observations and verifies the historical flag, corridor match, observation count, 2011 mean morning peak, 2018 peak volume, and V/C. API health tests cover degraded status when the binary is absent and healthy status when a test file is present.</p>
+<p>Frontend validation checked JavaScript syntax, HTML structure, absence of the raw response containers, and a mocked health/simulation flow. The UI smoke test confirmed that health and completed-job output are summarized and historical observations render as a table. These checks do not replace browser testing against production services or model-output validation.</p>
+<ul><li>Verified: matched prior aggregation and expected Udyog Path values.</li><li>Verified: frontend status output does not show raw JSON.</li><li>Verified: historical observations are a table, not a JSON block.</li><li>Verified: deployment workflow jobs and final run succeeded.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>27 / 40</span></footer>
+</section>
+<section class="page" data-page="28">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 28 / 40</p>
+<h1>Frontend reliability improvements</h1>
+<p class="lead">Several small repairs resolved user-visible breakage accumulated across prior frontend changes.</p>
+<p>The repository history records fixes to a malformed escaped newline that prevented JavaScript parsing, an output display style that kept results hidden, default road acquisition, and raw-response removal. The site also includes cache-busted CSS/JS URLs so updated frontend assets are not silently masked by stale browser cache.</p>
+<p>Each repair addresses a distinct failure mode: parsing, visibility, missing data, output readability. They should be tested independently in future edits. A healthy map load does not imply a successful API; an accepted job does not imply model success; a displayed historical row does not imply current traffic availability.</p>
+<ul><li>Keep build/runtime console errors visible during browser QA.</li><li>Test the no-location path and failed-Overpass path.</li><li>Test successful and failing health/API responses.</li><li>Ensure status text remains truthful through polling timeouts.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>28 / 40</span></footer>
+</section>
+<section class="page" data-page="29">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 29 / 40</p>
+<h1>Deployment architecture</h1>
+<p class="lead">The static frontend and backend container have separate deployment workflows and operational states.</p>
+<p>The Pages workflow triggers on changes under <code>web/**</code> or its workflow file, packages the <code>web</code> directory, and deploys it to the GitHub Pages environment. The backend-container workflow validates Python, compiles modules, builds a container, and pushes to GHCR on eligible pushes when package permissions permit.</p>
+<p>The README identifies a Render API URL and GitHub Pages site. This report verifies the Pages workflow run supplied by the user; it does not independently verify the current Render service response. Backend hosting still requires a persistent platform configuration, environment secrets, a valid model runtime or explicit prototype mode, and production monitoring.</p>
+<ul><li>Frontend: static hosting; public files cannot contain secrets.</li><li>Backend: container image and a separately configured host.</li><li>Model runtime: must be available to the backend host, not the browser.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>29 / 40</span></footer>
+</section>
+<section class="page" data-page="30">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 30 / 40</p>
+<h1>GitHub Pages workflow evidence</h1>
+<p class="lead">The supplied run confirms deployment of the raw-response cleanup revision.</p>
+<p>GitHub Actions run 48224620911 is titled “Hide raw JSON responses in frontend,” uses workflow <code>.github/workflows/pages.yml</code>, and completed with conclusion <code>success</code>. It ran on <code>main</code> at commit <code>674452d075f533b4b176ef1d7673a4591fbb5c85</code> (short SHA 674452d). The run used attempt 2.</p>
+<p>The run had two jobs. <code>build</code> completed checkout, Pages configuration, and Pages artifact upload successfully. <code>deploy</code> completed the GitHub Pages deployment step successfully. The run started at 03:58:39 UTC and completed at 03:59:04 UTC on 09 December 2026, according to the run record.</p>
+<p>Operational readiness and what was not checked: Production readiness requires more evidence than a green frontend deployment.</p>
+<p>The Pages run proves that the current <code>web</code> artifact was accepted and deployed. It does not prove that the configured Render URL is responsive, that CORS and key configuration are correct, that Overpass is reachable from each user&#x27;s browser, or that a model job can complete. Those are independent runtime checks.</p>
+<p>The README says the backend is hosted on Render, but the report does not call the live URL. The report therefore records the deployment claim as repository documentation, not as a fresh service probe. This distinction prevents a dated report from implying continuous monitoring.</p>
+<table><thead><tr><th>Workflow evidence</th><th>Value</th></tr></thead><tbody><tr><td>Run</td><td>48224620911; attempt 2</td></tr><tr><td>Commit</td><td>674452d075f533b4b176ef1d7673a4591fbb5c85</td></tr><tr><td>Build job</td><td>success</td></tr><tr><td>Deploy job</td><td>success</td></tr><tr><td>Conclusion</td><td>success</td></tr></tbody></table>
+<ul><li>Perform health and authenticated test requests in an authorized environment.</li><li>Confirm CORS origin, key rotation, queue behavior, and job retention.</li><li>Verify prototype mode or authorized model runtime explicitly.</li><li>Record uptime and failure metrics before describing production reliability.</li></ul>
+<aside class="callout">This verifies the static site deployment workflow, not live API health or the existence of the model binary.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>30 / 40</span></footer>
+</section>
+<section class="page" data-page="31">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 31 / 40</p>
+<h1>Limitations and interpretation rules</h1>
+<p class="lead">The current data and software do not support claims of real-time prediction or model validation.</p>
+<p>The principal limitations are old and sparse counts, exact-name-only matching, uncertain site geometry, no current observed speed/volume feed, no full Chandigarh demand grid, no verified time-aligned signal timing, and no calibration/holdout evaluation. The prototype summarizes observed historical rows but does not infer a live traffic state.</p>
+<p>A user-facing number can look authoritative even when its source is historical. Each output must retain year, source, unit, corridor, direction/period where available, and uncertainty. Any future prediction should have independent data, a disclosed training window, held-out validation, and error measures.</p>
+<ul><li>No current traffic values are measured by this repository.</li><li>No model accuracy score is available.</li><li>No statewide Punjab value is transferred to Chandigarh.</li><li>No emissions or environmental impact claim is supported by prototype outputs.</li></ul>
+<aside class="callout">Avoid phrases such as live traffic, calibrated prediction, or validated impact until measured evidence supports them.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>31 / 40</span></footer>
+</section>
+<section class="page" data-page="32">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 32 / 40</p>
+<h1>Risk register and controls</h1>
+<p class="lead">Risks are manageable if output labels, dependencies, and operational boundaries remain explicit.</p>
+<p>The most serious project risk is a semantic one: users may interpret historical summaries as live predictions. The UI caveat and report boundary reduce but do not eliminate that risk. A future design should display “historical source record” at the point where each value appears.</p>
+<table><thead><tr><th>Risk</th><th>Impact</th><th>Control / next action</th></tr></thead><tbody><tr><td>Historical data read as current</td><td>Misleading decisions</td><td>Show year/source/unit and current_measurements=false.</td></tr><tr><td>OSM name false match</td><td>Wrong corridor association</td><td>Review aliases; add site coordinates and spatial QA.</td></tr><tr><td>Binary unavailable</td><td>No genuine simulation</td><td>State blocker; request authorized provider runtime.</td></tr><tr><td>In-memory job loss</td><td>Lost job status/results</td><td>Adopt durable queue/store before scaling.</td></tr><tr><td>API key exposure</td><td>Unauthorized submissions</td><td>Server secret, runtime prompt, rotation, rate limits.</td></tr><tr><td>External service outage</td><td>No roads/weather context</td><td>Graceful error, cache reviewed data, avoid false success.</td></tr></tbody></table>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>32 / 40</span></footer>
+</section>
+<section class="page" data-page="33">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 33 / 40</p>
+<h1>Data collection and calibration plan</h1>
+<p class="lead">A valid calibration program begins with repeated, traceable observations tied to stable road identifiers.</p>
+<p>For a data-driven speed baseline, the repository roadmap specifies one observation row per road/time observation, including road ID, observed speed, observed volume, hour, and weekday; optional weather and signal context may be added when measured. Labels must come from field counts, an authorized traffic feed, or GPS observations, not invented data.</p>
+<p>Match each measurement to an OSM road ID, document equipment and sampling periods, retain missingness, and separate training from later holdout observations. Evaluate MAE/RMSE and prediction intervals by corridor/time slice. Do not mix the validation set into model fitting or tune against the evaluation period.</p>
+<ul><li>Start with a small set of stable count sites and repeated observations.</li><li>Record units, direction, time zone, instrument, quality flags, and source permissions.</li><li>Use a temporal holdout and compare with a simple baseline.</li><li>Publish only metrics with sample counts and uncertainty.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>33 / 40</span></footer>
+</section>
+<section class="page" data-page="34">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 34 / 40</p>
+<h1>Prioritized implementation roadmap</h1>
+<p class="lead">The next work should reduce data uncertainty before adding model complexity.</p>
+<p>In parallel, complete a manual review of the available historical report sources. If the Zirakpur table can be accessed and verified, transcribe it with study date, site, direction, vehicle classes, PCU conversion, and table/page reference. Include it only as a distinct source dataset after quality review.</p>
+<table><thead><tr><th>Priority</th><th>Work item</th><th>Exit evidence</th></tr></thead><tbody><tr><td>1</td><td>Authorized model/runtime decision</td><td>Documented access and successful controlled test.</td></tr><tr><td>2</td><td>Current observations</td><td>Reviewed measurements mapped to stable road IDs.</td></tr><tr><td>3</td><td>Historical site geospatial QA</td><td>Coordinates, aliases, and match review.</td></tr><tr><td>4</td><td>Durable API operations</td><td>Persistent jobs, auth, logs, retention, health monitoring.</td></tr><tr><td>5</td><td>Model validation</td><td>Temporal holdout results with error metrics.</td></tr><tr><td>6</td><td>UI decision support</td><td>Clear provenance, status, uncertainty, and user feedback.</td></tr></tbody></table>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>34 / 40</span></footer>
+</section>
+<section class="page" data-page="35">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 35 / 40</p>
+<h1>Conclusions and recommendations</h1>
+<p class="lead">The project now has a more reliable and honest integration surface, while substantive model validation remains future work.</p>
+<p>The frontend no longer depends solely on device location to acquire roads; empty submissions are blocked; historical Chandigarh data produces actual historical summary outputs; and raw API JSON is replaced with readable status and source tables. These changes improve usability and reproducibility without inventing traffic values.</p>
+<p>The work is best described as a deployed research prototype and integration shell. The successful Pages workflow demonstrates publication of the frontend revision. The missing provider runtime, incomplete demand inputs, and absence of current calibration data prevent claims of genuine current traffic prediction.</p>
+<ul><li>Maintain the distinction between historical priors, prototype summaries, and genuine model outputs.</li><li>Prioritize authorized runtime access and measured local observations.</li><li>Improve corridor/site matching with reviewed spatial evidence.</li><li>Use independent temporal validation before publishing predictive claims.</li></ul>
+<aside class="callout">Recommendation: continue development, but keep the product language evidence-based until the runtime and validation gaps close.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>35 / 40</span></footer>
+</section>
+<section class="page" data-page="36">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 36 / 40</p>
+<h1>Appendix A: glossary</h1>
+<p class="lead">Terms used in this report.</p>
+<p>“Current” refers to a contemporaneous measurement; “historical” refers to a source observation from its stated study year. “Prediction” is reserved for output from a model with a defined predictive target and validation evidence.</p>
+<table><thead><tr><th>Term</th><th>Meaning in this project</th></tr></thead><tbody><tr><td>API</td><td>Application programming interface; here, the FastAPI service.</td></tr><tr><td>CORS</td><td>Browser cross-origin request policy configured by the service.</td></tr><tr><td>LOS</td><td>Level of Service category included in 2018 source observations.</td></tr><tr><td>OSM</td><td>OpenStreetMap road geometry and descriptive tags.</td></tr><tr><td>PCU</td><td>Passenger car unit, a normalized traffic-volume measure.</td></tr><tr><td>V/C</td><td>Volume-to-capacity ratio as recorded in source data.</td></tr><tr><td>Prior</td><td>Historical observation passed/displayed as context, not current measurement.</td></tr><tr><td>Prototype</td><td>Transparent non-CITYNEXUS summary script in this repository.</td></tr><tr><td>Holdout</td><td>Observations reserved for evaluation, not training.</td></tr></tbody></table>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>36 / 40</span></footer>
+</section>
+<section class="page" data-page="37">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 37 / 40</p>
+<h1>Appendix B: repository map</h1>
+<p class="lead">The following paths provide the primary evidence for the implementation described in this report.</p>
+<table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td>README.md</td><td>Project status and deployment configuration.</td></tr><tr><td>web/app.js</td><td>OSM acquisition, historical matching, API flow, result UI.</td></tr><tr><td>web/index.html / styles.css</td><td>Frontend structure, copy, and presentation.</td></tr><tr><td>web/data/historical_traffic_priors.json</td><td>Bundled 2011 and 2018 observations.</td></tr><tr><td>web/data/README.md</td><td>Data provenance and interpretation limits.</td></tr><tr><td>mobility_model_api/api/app.py</td><td>Health, authentication, validation, jobs, execution.</td></tr><tr><td>prototype_simulator.py</td><td>Transparent historical/network summary path.</td></tr><tr><td>tests/</td><td>Focused API and historical-summary tests.</td></tr><tr><td>.github/workflows/pages.yml</td><td>Static site build and deployment workflow.</td></tr></tbody></table>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>37 / 40</span></footer>
+</section>
+<section class="page" data-page="38">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 38 / 40</p>
+<h1>Appendix C: API and data reference</h1>
+<p class="lead">This page summarizes the principal contracts without reproducing provider documentation.</p>
+<p>Simulation request: an outer object with <code>simulation_id</code> and <code>mobility_model_input</code>. The inner object requires <code>road_network</code>, <code>grid</code>, and <code>scenario</code>; scenario includes list-valued <code>day type</code> and <code>time slots</code>. The current browser adds <code>context</code> fields for local time, weather status, signal status, and historical traffic prior.</p>
+<p>Historical 2011 rows carry vehicle and PCU totals, peak PCU/h, and direction share. 2018 rows carry direction, period, PCU/h, lane count, design capacity, V/C, and LOS. The API key belongs in a server secret and is sent only at request time.</p>
+<ul><li>Health: <code>GET /health</code> (public).</li><li>Submit: <code>POST /simulate</code> (API key; returns queued job).</li><li>Status: <code>GET /simulate/{job_id}</code> (API key).</li><li>Historical data file: <code>web/data/historical_traffic_priors.json</code>.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>38 / 40</span></footer>
+</section>
+<section class="page" data-page="39">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 39 / 40</p>
+<h1>Appendix D: reference sources and evidence</h1>
+<p class="lead">Project documentation, data files, and deployment records used to prepare this report.</p>
+<p>The numeric table in the Zirakpur report was not verified or digitized for this project; Punjab PWD material is context rather than a machine-readable count feed. The “Traffic Summary 2024” result for Punjab, Pakistan was excluded. All traffic figures printed in this report are computed from the bundled Chandigarh JSON observations.</p>
+<ul><li>Repository: https://github.com/AthiestAtom/C.N.v15</li><li>Pages workflow run: https://github.com/AthiestAtom/C.N.v15/actions/runs/48224620911</li><li>Zirakpur 2031 Master Plan: https://www.gmada.in/documents/mp-doc-zirakpur-2031-report</li><li>Punjab PWD census information: https://pwssb.punjab.gov.in/wp-content/uploads/2018/03/M4.pdf</li><li>Project source archive: <code>CITYNEXUS_Chandigarh_Hybrid_v18.zip</code> (RITES 2011 and MetroCount/Radar-Gun 2018 calibration files).</li><li>Local data/method references: <code>web/data/README.md</code>, <code>README_CHANDIGARH_DATA_READINESS.md</code>, and <code>TRAFFIC_ML_ROADMAP.md</code>.</li></ul>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>39 / 40</span></footer>
+</section>
+<section class="page" data-page="40">
+<header><span>CITYNEXUS / CHANDIGARH</span><span>PROJECT REPORT</span></header>
+<main class="content">
+<p class="eyebrow">PAGE 40 / 40</p>
+<h1>Appendix E: reproducibility and final status</h1>
+<p class="lead">The report source and PDF are generated from the same page definitions.</p>
+<p>Run <code>python tools/build_project_report.py</code> from the repository root to regenerate the report source, print-ready HTML, and PDF. The generator uses only Python&#x27;s standard library and the locally available Google Chrome binary. It verifies that the generated PDF contains exactly 40 page objects.</p>
+<p>The committed report should be read alongside the current code and its caveats. Data, deployment status, and provider access can change after the cut-off date. Update the report whenever material changes affect the model runtime, data lineage, validation evidence, or deployment behavior.</p>
+<ul><li>Report date: 09 December 2026.</li><li>Evidence revision: 674452d075f533b4b176ef1d7673a4591fbb5c85.</li><li>Pages deployment evidence: run 48224620911, conclusion success.</li><li>Model-validation status: not established.</li></ul>
+<aside class="callout">Final interpretation: working frontend + traceable historical summaries + integration API; no validated live Chandigarh traffic model yet.</aside>
+</main>
+<footer><span>Project report | 09 Dec 2026 | 674452d</span><span>40 / 40</span></footer>
+</section><script>window.addEventListener('load',()=>{const bad=[...document.querySelectorAll('.page')].filter(p=>{const c=p.querySelector('.content');return c.scrollHeight>c.clientHeight+2;});document.documentElement.dataset.reportOverflow=bad.map(p=>p.dataset.page).join(',');});</script></body></html>
