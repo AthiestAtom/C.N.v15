@@ -48,6 +48,46 @@ def summarize_historical_traffic_prior(prior: dict | None) -> dict | None:
     }
 
 
+def summarize_speed_reference(reference: dict | None) -> dict | None:
+    if not reference:
+        return None
+    observations = reference.get("observations", [])
+    speeds = [
+        float(row["average_85th_percentile_speed_kmh"])
+        for row in observations
+        if row.get("average_85th_percentile_speed_kmh") is not None
+    ]
+    return {
+        "study_year": reference.get("study_year"),
+        "source": reference.get("source"),
+        "metric": reference.get("metric"),
+        "observation_count": len(observations),
+        "mean_85th_percentile_speed_kmh": round(mean(speeds), 2) if speeds else None,
+        "current_measurements": False,
+        "observations": observations,
+    }
+
+
+def summarize_air_quality_reference(reference: dict | None) -> dict | None:
+    if not reference:
+        return None
+    observations = reference.get("observations", [])
+    annual_averages = [
+        float(row["no2_annual_avg_ug_m3"])
+        for row in observations
+        if row.get("no2_annual_avg_ug_m3") is not None
+    ]
+    return {
+        "study_year": reference.get("study_year"),
+        "source": reference.get("source"),
+        "metric": reference.get("metric"),
+        "station_count": len(observations),
+        "mean_annual_no2_ug_m3": round(mean(annual_averages), 2) if annual_averages else None,
+        "current_measurements": False,
+        "observations": observations,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json-path", required=True)
@@ -79,6 +119,15 @@ def main() -> None:
     historical_prior = summarize_historical_traffic_prior(
         (model_input.get("context") or {}).get("historical_traffic_prior")
     )
+    context = model_input.get("context") or {}
+    historical_traffic_reference = summarize_historical_traffic_prior(
+        context.get("historical_traffic_reference")
+    )
+    historical_speed_reference = summarize_speed_reference(context.get("historical_speed_reference"))
+    matched_historical_speed_reference = summarize_speed_reference(
+        context.get("matched_historical_speed_reference")
+    )
+    historical_air_quality_reference = summarize_air_quality_reference(context.get("historical_air_quality_reference"))
     result = {
         "model": "citynexus-chandigarh-transparent-prototype",
         "validated": False,
@@ -87,8 +136,12 @@ def main() -> None:
             "current_traffic_data_available": False,
             "historical_traffic_prior_available": bool(historical_prior and historical_prior["observation_count"]),
         },
-        "context": model_input.get("context") or {},
+        "context": context,
         "historical_traffic_prior": historical_prior,
+        "historical_traffic_reference": historical_traffic_reference,
+        "historical_speed_reference": historical_speed_reference,
+        "matched_historical_speed_reference": matched_historical_speed_reference,
+        "historical_air_quality_reference": historical_air_quality_reference,
         "signal_features": {"mapped_signal_count": signal_count, "timing_data_available": False},
         "road_count": count,
         "closed_road_count": closed,

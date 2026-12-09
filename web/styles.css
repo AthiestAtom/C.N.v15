@@ -129,12 +129,8 @@ pre {
   margin-bottom: 0;
 }
 
-.road-import {
-  margin-top: 0.75rem;
-}
-
 .input-help {
-  margin-top: 0.35rem;
+  margin: 0.5rem 0 1rem;
   color: #64748b;
   font-size: 0.9rem;
 }

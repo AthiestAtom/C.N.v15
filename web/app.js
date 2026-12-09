@@ -8,7 +8,6 @@ const resultsDashboard = document.getElementById("results-dashboard");
 const resultStatus = document.getElementById("result-status");
 const kpiCards = document.getElementById("kpi-cards");
 const resultNote = document.getElementById("result-note");
-const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
@@ -54,7 +53,7 @@ historicalTrafficDataPromise.then((data) => {
     }
     return;
   }
-  renderHistoricalTrafficPrior(buildHistoricalTrafficReference(data.datasets), historicalReferenceElements);
+  renderHistoricalTrafficPrior(buildHistoricalTrafficReference(data), historicalReferenceElements);
 });
 let mapInstance;
 let roadLayer;
@@ -113,15 +112,23 @@ function normalizeRoadName(name) {
   return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-function buildHistoricalTrafficPrior(roads, datasets) {
+function buildHistoricalTrafficPrior(roads, sourceData) {
   const roadNames = new Set(Object.values(roads).map((road) => normalizeRoadName(road?.name)).filter(Boolean));
-  const matchedDatasets = datasets.map((dataset) => ({
+  const matchedDatasets = sourceData.datasets.map((dataset) => ({
     id: dataset.id,
     study_year: dataset.study_year,
     source: dataset.source,
     observations: dataset.observations.filter((observation) => roadNames.has(normalizeRoadName(observation.road))),
   })).filter((dataset) => dataset.observations.length);
-  const matchedCorridors = [...new Set(matchedDatasets.flatMap((dataset) => dataset.observations.map((observation) => observation.road)))].sort();
+  const speedReference = {
+    ...sourceData.speed_reference,
+    observations: (sourceData.speed_reference?.observations || []).filter((observation) =>
+      roadNames.has(normalizeRoadName(observation.road))),
+  };
+  const matchedCorridors = [...new Set([
+    ...matchedDatasets.flatMap((dataset) => dataset.observations.map((observation) => observation.road)),
+    ...speedReference.observations.map((observation) => observation.road),
+  ])].sort();
   const matchedRoadNames = new Set(matchedCorridors.map(normalizeRoadName));
   const matchedRoadFeatureCount = Object.values(roads).filter((road) => matchedRoadNames.has(normalizeRoadName(road?.name))).length;
   const observationCount = matchedDatasets.reduce((total, dataset) => total + dataset.observations.length, 0);
@@ -132,10 +139,13 @@ function buildHistoricalTrafficPrior(roads, datasets) {
     observation_count: observationCount,
     current_measurements: false,
     datasets: matchedDatasets,
+    speed_reference: speedReference,
+    air_quality_reference: sourceData.air_quality_reference,
   };
 }
 
-function buildHistoricalTrafficReference(datasets) {
+function buildHistoricalTrafficReference(sourceData) {
+  const datasets = sourceData.datasets || [];
   const observationCount = datasets.reduce((total, dataset) => total + dataset.observations.length, 0);
   return {
     status: "historical-reference-summary",
@@ -144,6 +154,8 @@ function buildHistoricalTrafficReference(datasets) {
     observation_count: observationCount,
     current_measurements: false,
     datasets,
+    speed_reference: sourceData.speed_reference,
+    air_quality_reference: sourceData.air_quality_reference,
   };
 }
 
@@ -158,9 +170,11 @@ function renderHistoricalTrafficPrior(prior, elements = matchedPriorElements) {
   const observations = prior.datasets.flatMap((dataset) => dataset.observations);
   const rows2011 = prior.datasets.find((dataset) => dataset.study_year === 2011)?.observations || [];
   const rows2018 = prior.datasets.find((dataset) => dataset.study_year === 2018)?.observations || [];
+  const speedRows = prior.speed_reference?.observations || [];
+  const airQualityRows = prior.air_quality_reference?.observations || [];
   const isDatasetReference = prior.status === "historical-reference-summary";
   const cards = [
-    [isDatasetReference ? "Source observations" : "Matched corridors", isDatasetReference ? prior.observation_count : prior.matched_corridors.length],
+    [isDatasetReference ? "2011/2018 traffic-count observations" : "Matched corridors", isDatasetReference ? prior.observation_count : prior.matched_corridors.length],
     [isDatasetReference ? "Study years" : "Matched OSM road features", isDatasetReference ? prior.datasets.map((dataset) => dataset.study_year).join(", ") : prior.matched_road_feature_count],
     ["2011 observations", rows2011.length],
     ["2011 mean morning peak (PCU/h)", meanOf(rows2011, "morning_peak_pcu_h")?.toFixed(0) ?? "—"],
@@ -168,6 +182,8 @@ function renderHistoricalTrafficPrior(prior, elements = matchedPriorElements) {
     ["2018 directional records", rows2018.length],
     ["2018 mean volume (PCU/h)", meanOf(rows2018, "pcu_per_hour")?.toFixed(0) ?? "—"],
     ["2018 mean V/C ratio", meanOf(rows2018, "vc_ratio")?.toFixed(2) ?? "—"],
+    ["2018 mean 85th-percentile speed (km/h)", meanOf(speedRows, "average_85th_percentile_speed_kmh")?.toFixed(1) ?? "—"],
+    ["2017 mean annual NO₂ (µg/m³)", meanOf(airQualityRows, "no2_annual_avg_ug_m3")?.toFixed(1) ?? "—"],
   ];
   elements.cards.replaceChildren(...cards.map(([label, value]) => {
     const card = document.createElement("article");
@@ -180,13 +196,15 @@ function renderHistoricalTrafficPrior(prior, elements = matchedPriorElements) {
     return card;
   }));
   elements.status.textContent = isDatasetReference
-    ? `Dataset-wide summaries from ${observations.length} historical source observations. No road match is required to view them; they are not current measurements or values attached to a live road network.`
+    ? `Dataset-wide historical outputs: ${observations.length} traffic-count observations, ${speedRows.length} corridor-speed references, and ${airQualityRows.length} CPCB air-quality stations. They load without road matching and are not current measurements.`
     : observations.length
-      ? `Using ${observations.length} historical observations from ${prior.matched_corridors.join(", ")}. These are historical priors, not current traffic readings.`
-      : "No exact OSM corridor names matched the historical datasets; no historical traffic values were applied.";
+      ? `Using ${observations.length} historical traffic-count observations${speedRows.length ? ` and ${speedRows.length} matched speed reference${speedRows.length === 1 ? "" : "s"}` : ""} from ${prior.matched_corridors.join(", ")}. These are historical priors, not current readings.`
+      : speedRows.length
+        ? `No traffic-count records matched, but ${speedRows.length} historical speed references matched ${prior.matched_corridors.join(", ")}. These are not current readings.`
+        : "No exact OSM corridor names matched the historical datasets; no historical traffic values were applied.";
   const table = document.createElement("table");
   table.className = "prior-observations-table";
-  const headings = ["Year", "Corridor", "Site / direction", "Period", "Volume", "V/C", "LOS"];
+  const headings = ["Year", "Dataset", "Corridor / station", "Site / direction / period", "Measurement", "V/C", "LOS / notes"];
   const header = document.createElement("tr");
   for (const heading of headings) {
     const cell = document.createElement("th");
@@ -202,21 +220,21 @@ function renderHistoricalTrafficPrior(prior, elements = matchedPriorElements) {
       const values = dataset.study_year === 2011
         ? [
             dataset.study_year,
+            "Traffic count",
             observation.road,
             observation.location,
-            "Morning / evening peak",
             `${observation.morning_peak_pcu_h} / ${observation.evening_peak_pcu_h} PCU/h`,
             "—",
-            "—",
+            `16h total: ${observation.pcu_16h} PCU; ${observation.peak_direction_pct}% peak-direction share`,
           ]
         : [
             dataset.study_year,
+            "Directional traffic count",
             observation.road,
-            observation.direction,
-            observation.period,
+            `${observation.direction}; ${observation.period}`,
             `${observation.pcu_per_hour} PCU/h`,
             observation.vc_ratio,
-            observation.los,
+            `${observation.los}; capacity ${observation.design_capacity_pcu_per_hour} PCU/h`,
           ];
       const row = document.createElement("tr");
       for (const value of values) {
@@ -226,6 +244,42 @@ function renderHistoricalTrafficPrior(prior, elements = matchedPriorElements) {
       }
       tableBody.append(row);
     }
+  }
+  for (const observation of speedRows) {
+    const row = document.createElement("tr");
+    const values = [
+      prior.speed_reference.study_year,
+      "Speed reference",
+      observation.road,
+      prior.speed_reference.metric || "Average 85th-percentile speed",
+      `${observation.average_85th_percentile_speed_kmh} km/h`,
+      "—",
+      "—",
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value ?? "—");
+      row.append(cell);
+    }
+    tableBody.append(row);
+  }
+  for (const observation of airQualityRows) {
+    const row = document.createElement("tr");
+    const values = [
+      prior.air_quality_reference.study_year,
+      "CPCB air quality",
+      "CPCB monitoring station",
+      observation.station,
+      `${observation.no2_annual_avg_ug_m3} µg/m³ annual NO₂ average`,
+      "—",
+      `${observation.monitoring_days} days; range ${observation.no2_min_ug_m3}–${observation.no2_max_ug_m3} µg/m³`,
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value ?? "—");
+      row.append(cell);
+    }
+    tableBody.append(row);
   }
   table.append(tableHead, tableBody);
   elements.observations.replaceChildren(table);
@@ -284,33 +338,6 @@ function parseOverpassRoads(data) {
     ]));
 }
 
-function normalizeImportedRoads(data) {
-  if (Array.isArray(data?.elements)) return parseOverpassRoads(data);
-  if (data?.type === "FeatureCollection" && Array.isArray(data.features)) {
-    return Object.fromEntries(data.features.flatMap((feature, index) => {
-      if (feature.geometry?.type !== "LineString" || feature.geometry.coordinates?.length < 2) return [];
-      const properties = feature.properties || {};
-      const id = properties.osm_id || properties.id || feature.id || `imported_${index}`;
-      const tags = properties.tags || properties;
-      return [[`osm_way_${id}`, {
-        ...properties,
-        osm_id: id,
-        name: tags.name || null,
-        highway: tags.highway || null,
-        maxspeed: tags.maxspeed || null,
-        traffic_signal: tags.highway === "traffic_signals",
-        geometry: feature.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
-      }]];
-    }));
-  }
-  const roads = data.road_network || data.roads || data;
-  if (!roads || Array.isArray(roads) || typeof roads !== "object") {
-    throw new Error("Expected an OSM response, GeoJSON FeatureCollection, or road-network object.");
-  }
-  return Object.fromEntries(Object.entries(roads).filter(([, road]) =>
-    Array.isArray(road?.geometry) && road.geometry.length > 1));
-}
-
 async function loadNearbyOsmRoads(point, forceRefresh = false) {
   if (!forceRefresh && lastRoadQuery && distanceKm(lastRoadQuery, point) < 0.5 && hasUsableRoadGeometry(allRoads)) return allRoads;
   if (roadLoadPromise) {
@@ -339,10 +366,12 @@ async function loadNearbyOsmRoads(point, forceRefresh = false) {
   const query = `[out:json][timeout:15];way["highway"](${bbox});out geom;`;
   roadLoadPromise = (async () => {
     const errors = [];
+    const controllers = [];
     try {
-      for (const endpoint of OVERPASS_ENDPOINTS) {
+      const attempts = OVERPASS_ENDPOINTS.map(async (endpoint) => {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 18000);
+        controllers.push(controller);
+        const timeout = setTimeout(() => controller.abort(), 7000);
         try {
           const response = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {
             headers: { Accept: "application/json" },
@@ -351,18 +380,28 @@ async function loadNearbyOsmRoads(point, forceRefresh = false) {
           if (!response.ok) throw new Error(`service returned HTTP ${response.status}`);
           const roads = parseOverpassRoads(await response.json());
           if (!hasUsableRoadGeometry(roads)) throw new Error("no usable road features were returned");
-          displayRoadNetwork(
-            roads,
-            point,
-            `Mapped ${Object.keys(roads).length} OSM road features around ${currentLocation ? "your location" : "central Chandigarh"}. This is road geography, not live traffic.`,
-          );
-          saveCachedRoads(point, roads);
           return roads;
         } catch (error) {
-          errors.push(`${new URL(endpoint).hostname}: ${String(error)}`);
+          throw new Error(`${new URL(endpoint).hostname}: ${String(error)}`);
         } finally {
           clearTimeout(timeout);
         }
+      });
+      let roads;
+      try {
+        roads = await Promise.any(attempts);
+      } catch (error) {
+        errors.push(...(error.errors || [error]).map((failure) => failure.message || String(failure)));
+      }
+      if (roads) {
+        for (const controller of controllers) controller.abort();
+        displayRoadNetwork(
+          roads,
+          point,
+          `Mapped ${Object.keys(roads).length} OSM road features around ${currentLocation ? "your location" : "central Chandigarh"}. This is road geography, not live traffic.`,
+        );
+        saveCachedRoads(point, roads);
+        return roads;
       }
       const cached = readCachedRoads(point);
       if (cached) {
@@ -379,7 +418,7 @@ async function loadNearbyOsmRoads(point, forceRefresh = false) {
       displayRoadNetwork(
         {},
         point,
-        `OSM road acquisition failed (${detail}). Historical traffic outputs remain available below. Retry or import an OSM road JSON file to submit a simulation.`,
+        `OSM could not provide road geometry (${detail}). Historical traffic, speed, and air-quality outputs are already available below. Retry the automatic road download to enable simulation.`,
       );
       return {};
     } finally {
@@ -460,23 +499,6 @@ function renderResultDashboard(job) {
     return card;
   }));
   if (resultNote) resultNote.hidden = false;
-}
-
-if (roadFile) {
-  roadFile.addEventListener("change", async () => {
-    const file = roadFile.files?.[0];
-    if (!file) return;
-    try {
-      const parsed = JSON.parse(await file.text());
-      const roads = normalizeImportedRoads(parsed);
-      if (!hasUsableRoadGeometry(roads)) throw new Error("The file contains no usable road line geometry.");
-      document.getElementById("road-network").value = JSON.stringify(roads);
-      drawRoadNetwork(roads);
-      simulationNode.textContent = `Loaded ${Object.keys(roads).length} road features from ${file.name}.`;
-    } catch (error) {
-      simulationNode.textContent = `Road file could not be loaded: ${String(error)}`;
-    }
-  });
 }
 
 if (window.L && document.getElementById("chandigarh-map")) {
@@ -602,7 +624,7 @@ simulationButton.addEventListener("click", async () => {
   const predictionId = `auto-${Date.now()}`;
   let roadNetwork;
   let gridData;
-  if (currentLocation && !document.getElementById("road-network").value.trim()) {
+  if (currentLocation) {
     await loadNearbyOsmRoads([currentLocation.latitude, currentLocation.longitude]);
   }
   try {
@@ -614,7 +636,7 @@ simulationButton.addEventListener("click", async () => {
     }
     roadNetwork = roadsWithinRadius(loadedRoads, currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
     if (!Object.keys(roadNetwork).length) {
-      throw new Error("No usable road geometry is available. Retry OSM acquisition or import an OSM road JSON file; historical outputs remain available below.");
+      throw new Error("The automatic OSM road download returned no usable geometry. Historical traffic, speed, and air-quality outputs are available below; retry the road download to enable simulation.");
     }
     gridData = currentLocation
       ? { source: "device-location", centre: [currentLocation.latitude, currentLocation.longitude], radius_km: 5 }
@@ -631,7 +653,7 @@ simulationButton.addEventListener("click", async () => {
     if (resultStatus) resultStatus.textContent = "No simulation was submitted because the historical data file is unavailable.";
     return;
   }
-  activeHistoricalTrafficPrior = buildHistoricalTrafficPrior(roadNetwork, historicalTrafficData.datasets);
+  activeHistoricalTrafficPrior = buildHistoricalTrafficPrior(roadNetwork, historicalTrafficData);
   renderHistoricalTrafficPrior(activeHistoricalTrafficPrior);
   simulationButton.disabled = true;
   try {
@@ -654,6 +676,10 @@ simulationButton.addEventListener("click", async () => {
             weather: currentWeather || { status: "not_loaded" },
             signal_timing: { status: "not_available" },
             historical_traffic_prior: activeHistoricalTrafficPrior,
+            historical_traffic_reference: buildHistoricalTrafficReference(historicalTrafficData),
+            historical_speed_reference: historicalTrafficData.speed_reference,
+            matched_historical_speed_reference: activeHistoricalTrafficPrior.speed_reference,
+            historical_air_quality_reference: activeHistoricalTrafficPrior.air_quality_reference,
           },
           device_location: currentLocation,
         },
@@ -676,7 +702,6 @@ simulationButton.addEventListener("click", async () => {
     simulationNode.textContent = "Simulation queued.";
     if (resultStatus) resultStatus.textContent = `Job queued · ${submitted.job_id}`;
     for (let attempt = 0; attempt < 30; attempt += 1) {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
       const statusResponse = await fetch(`${configuredBaseUrl.replace(/\/$/, "")}${submitted.status_url}`, {
         headers: { Accept: "application/json", "X-API-Key": apiKey },
         cache: "no-store",
@@ -698,6 +723,12 @@ simulationButton.addEventListener("click", async () => {
       }
       renderResultDashboard(status);
       if (["completed", "failed"].includes(status.status)) break;
+      if (attempt === 29) {
+        simulationNode.textContent = `Simulation is still running. Job ${submitted.job_id} has not finished yet.`;
+        if (resultStatus) resultStatus.textContent = `Job ${submitted.job_id} is still running; check again later.`;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);

@@ -278,5 +278,30 @@
         }
       ]
     }
-  ]
+  ],
+  "speed_reference": {
+    "study_year": 2018,
+    "source": "MetroCount/Radar-Gun study",
+    "metric": "Average 85th-percentile speed (km/h)",
+    "observations": [
+      {"road": "Madhya Marg", "average_85th_percentile_speed_kmh": 55.5},
+      {"road": "Purv Marg", "average_85th_percentile_speed_kmh": 59.8},
+      {"road": "Dakshin Marg", "average_85th_percentile_speed_kmh": 61.4},
+      {"road": "Himalaya Marg", "average_85th_percentile_speed_kmh": 53.5},
+      {"road": "Jan Marg", "average_85th_percentile_speed_kmh": 60.7},
+      {"road": "Udyog Path", "average_85th_percentile_speed_kmh": 53.5}
+    ]
+  },
+  "air_quality_reference": {
+    "study_year": 2017,
+    "source": "CPCB NAAQM 2017",
+    "metric": "Annual average NO2 (µg/m³)",
+    "observations": [
+      {"station": "Modern Foods Industrial Area", "monitoring_days": 144, "no2_min_ug_m3": 7, "no2_max_ug_m3": 63, "no2_annual_avg_ug_m3": 21},
+      {"station": "Sector-17 C", "monitoring_days": 144, "no2_min_ug_m3": 2, "no2_max_ug_m3": 71, "no2_annual_avg_ug_m3": 16},
+      {"station": "Punjab Engineering College Sector-12", "monitoring_days": 138, "no2_min_ug_m3": 4, "no2_max_ug_m3": 50, "no2_annual_avg_ug_m3": 14},
+      {"station": "Sector-39 IMTECH", "monitoring_days": 145, "no2_min_ug_m3": 3, "no2_max_ug_m3": 52, "no2_annual_avg_ug_m3": 16},
+      {"station": "Kaimbwala Village", "monitoring_days": 144, "no2_min_ug_m3": 3, "no2_max_ug_m3": 40, "no2_annual_avg_ug_m3": 14}
+    ]
+  }
 }
