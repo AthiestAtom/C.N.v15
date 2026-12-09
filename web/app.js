@@ -13,6 +13,7 @@ const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
 const mapLiveStatus = document.getElementById("map-live-status");
 const weatherStatus = document.getElementById("weather-status");
+const DEFAULT_TRAFFIC_CENTER = [30.7333, 76.7794];
 const trafficPriorProvenance = {
   status: "reference-only-not-numerically-applied",
   region: "Zirakpur, Punjab, India",
@@ -27,6 +28,7 @@ let allRoads = {};
 let currentLocation = null;
 let currentWeather = null;
 let lastRoadQuery = null;
+let roadLoadPromise = null;
 
 function distanceKm(a, b) {
   const rad = Math.PI / 180;
@@ -74,27 +76,45 @@ function roadsWithinRadius(roads, centre, radiusKm = 5) {
 }
 
 async function loadNearbyOsmRoads(point) {
-  if (lastRoadQuery && distanceKm(lastRoadQuery, point) < 0.5) return;
+  if (lastRoadQuery && distanceKm(lastRoadQuery, point) < 0.5 && Object.keys(allRoads).length) return allRoads;
+  if (roadLoadPromise) {
+    const pendingPoint = lastRoadQuery;
+    await roadLoadPromise;
+    if (pendingPoint && distanceKm(pendingPoint, point) < 0.5) return allRoads;
+    return loadNearbyOsmRoads(point);
+  }
   lastRoadQuery = point;
   const dLat = 5 / 111;
   const dLon = 5 / (111 * Math.cos(point[0] * Math.PI / 180));
   const bbox = `${point[0] - dLat},${point[1] - dLon},${point[0] + dLat},${point[1] + dLon}`;
   const query = `[out:json][timeout:25];way["highway"](${bbox});out geom;`;
-  try {
-    const response = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
-    if (!response.ok) throw new Error(`OSM service returned ${response.status}`);
-    const data = await response.json();
-    const roads = Object.fromEntries((data.elements || []).map((way) => [
-      `osm_way_${way.id}`,
-      { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, traffic_signal: way.tags?.highway === "traffic_signals", geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
-    ]));
-    const roadInput = document.getElementById("road-network");
-    if (roadInput) roadInput.value = JSON.stringify(roads);
-    drawRoadNetwork(roads, point);
-    if (mapLiveStatus) mapLiveStatus.textContent = `Mapped ${Object.keys(roads).length} OSM roads within 5 km of your device.`;
-  } catch (error) {
-    if (mapLiveStatus) mapLiveStatus.textContent = `OSM road refresh unavailable: ${String(error)}`;
-  }
+  roadLoadPromise = (async () => {
+    try {
+      const response = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
+      if (!response.ok) throw new Error(`OSM service returned ${response.status}`);
+      const data = await response.json();
+      const roads = Object.fromEntries((data.elements || []).map((way) => [
+        `osm_way_${way.id}`,
+        { osm_id: way.id, name: way.tags?.name || null, highway: way.tags?.highway || null, maxspeed: way.tags?.maxspeed || null, traffic_signal: way.tags?.highway === "traffic_signals", geometry: (way.geometry || []).map((node) => [node.lat, node.lon]) },
+      ]));
+      const roadInput = document.getElementById("road-network");
+      if (roadInput) roadInput.value = JSON.stringify(roads);
+      allRoads = roads;
+      drawRoadNetwork(roads, point);
+      if (mapLiveStatus) {
+        const area = currentLocation ? "your location" : "central Chandigarh";
+        mapLiveStatus.textContent = `Mapped ${Object.keys(roads).length} OSM roads within 5 km of ${area}. This is road geography, not live traffic.`;
+      }
+      return roads;
+    } catch (error) {
+      lastRoadQuery = null;
+      if (mapLiveStatus) mapLiveStatus.textContent = `OSM road acquisition unavailable: ${String(error)}. Import road JSON to run a simulation.`;
+      return {};
+    } finally {
+      roadLoadPromise = null;
+    }
+  })();
+  return roadLoadPromise;
 }
 
 async function loadWeather(point) {
@@ -149,7 +169,7 @@ if (roadFile) {
 }
 
 if (window.L && document.getElementById("chandigarh-map")) {
-  const map = L.map("chandigarh-map").setView([30.7333, 76.7794], 12);
+  const map = L.map("chandigarh-map").setView(DEFAULT_TRAFFIC_CENTER, 12);
   mapInstance = map;
   let userMarker;
   let userRadius;
@@ -158,7 +178,7 @@ if (window.L && document.getElementById("chandigarh-map")) {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
-  L.marker([30.7333, 76.7794]).addTo(map).bindPopup("Chandigarh").openPopup();
+  L.marker(DEFAULT_TRAFFIC_CENTER).addTo(map).bindPopup("Chandigarh").openPopup();
   try { drawRoadNetwork(JSON.parse(document.getElementById("road-network")?.value || "{}")); } catch {}
   if (locateButton) {
     locateButton.addEventListener("click", () => {
@@ -197,6 +217,9 @@ if (window.L && document.getElementById("chandigarh-map")) {
     });
   }
 }
+
+if (mapLiveStatus) mapLiveStatus.textContent = "Loading OSM roads within 5 km of central Chandigarh…";
+loadNearbyOsmRoads(DEFAULT_TRAFFIC_CENTER);
 
 apiBaseLabel.textContent = configuredBaseUrl
   ? `Backend API base URL: ${configuredBaseUrl}`
@@ -257,10 +280,14 @@ healthButton.addEventListener("click", async () => {
 });
 
 simulationButton.addEventListener("click", async () => {
-  simulationNode.textContent = "Submitting simulation request…";
-  if (resultsDashboard) resultsDashboard.hidden = false;
-  if (resultStatus) resultStatus.textContent = "Submitting job…";
   const apiKey = document.getElementById("api-key").value.trim();
+  if (!configuredBaseUrl || !apiKey) {
+    simulationNode.textContent = !configuredBaseUrl ? "No API base URL configured." : "Enter the API key to continue.";
+    return;
+  }
+  simulationNode.textContent = "Preparing simulation inputs…";
+  if (resultsDashboard) resultsDashboard.hidden = false;
+  if (resultStatus) resultStatus.textContent = "Preparing road network…";
   const userId = `device-${crypto.randomUUID().slice(0, 8)}`;
   const predictionId = `auto-${Date.now()}`;
   let roadNetwork;
@@ -269,17 +296,21 @@ simulationButton.addEventListener("click", async () => {
     await loadNearbyOsmRoads([currentLocation.latitude, currentLocation.longitude]);
   }
   try {
-    const loadedRoads = Object.keys(allRoads).length ? allRoads : JSON.parse(document.getElementById("road-network").value || "{}");
+    const roadInput = document.getElementById("road-network");
+    let loadedRoads = Object.keys(allRoads).length ? allRoads : JSON.parse(roadInput.value || "{}");
+    if (!Object.keys(loadedRoads).length) {
+      await loadNearbyOsmRoads(currentLocation ? [currentLocation.latitude, currentLocation.longitude] : DEFAULT_TRAFFIC_CENTER);
+      loadedRoads = Object.keys(allRoads).length ? allRoads : JSON.parse(roadInput.value || "{}");
+    }
     roadNetwork = roadsWithinRadius(loadedRoads, currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
+    if (!Object.keys(roadNetwork).length) {
+      throw new Error("No road features are available. OSM acquisition failed or returned no roads; import road JSON and try again.");
+    }
     gridData = currentLocation
       ? { source: "device-location", centre: [currentLocation.latitude, currentLocation.longitude], radius_km: 5 }
       : {};
-  } catch {
-    simulationNode.textContent = "Road network and grid must contain valid JSON.";
-    return;
-  }
-  if (!configuredBaseUrl || !apiKey) {
-    simulationNode.textContent = "Enter the API key to continue.";
+  } catch (error) {
+    simulationNode.textContent = `Unable to prepare simulation inputs: ${String(error)}`;
     return;
   }
   simulationButton.disabled = true;
