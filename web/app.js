@@ -171,7 +171,8 @@ if (window.L && document.getElementById("chandigarh-map")) {
           drawRoadNetwork(allRoads, point);
           loadNearbyOsmRoads(point);
           loadWeather(point).catch((error) => {
-            currentWeather = { status: "unavailable", reason: String(error) };\n            if (weatherStatus) weatherStatus.textContent = "Weather: unavailable for this location.";
+            currentWeather = { status: "unavailable", reason: String(error) };
+            if (weatherStatus) weatherStatus.textContent = "Weather: unavailable for this location.";
           });
           const nearby = nearbyRoadCount(allRoads, point);
           if (mapLiveStatus) mapLiveStatus.textContent = `Live map tracking: ${nearby} mapped roads within 5 km of your device. This is static OSM geography, not live congestion.`;
@@ -261,7 +262,9 @@ simulationButton.addEventListener("click", async () => {
   try {
     const loadedRoads = Object.keys(allRoads).length ? allRoads : JSON.parse(document.getElementById("road-network").value || "{}");
     roadNetwork = roadsWithinRadius(loadedRoads, currentLocation ? [currentLocation.latitude, currentLocation.longitude] : null);
-    gridData = currentLocation\n      ? { source: "device-location", centre: [currentLocation.latitude, currentLocation.longitude], radius_km: 5 }\n      : {};
+    gridData = currentLocation
+      ? { source: "device-location", centre: [currentLocation.latitude, currentLocation.longitude], radius_km: 5 }
+      : {};
   } catch {
     simulationNode.textContent = "Road network and grid must contain valid JSON.";
     return;
