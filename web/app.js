@@ -11,7 +11,16 @@ const roadFile = document.getElementById("road-file");
 const inputPreset = document.getElementById("input-preset");
 const locateButton = document.getElementById("locate-device");
 const locationNode = document.getElementById("location-result");
-const mapLiveStatus = document.getElementById("map-live-status");\nconst weatherStatus = document.getElementById("weather-status");
+const mapLiveStatus = document.getElementById("map-live-status");
+const weatherStatus = document.getElementById("weather-status");
+const historicalTrafficPrior = {
+  status: "reference-only-not-numerically-applied",
+  region: "Zirakpur, Punjab, India",
+  location: "Patiala Chowk",
+  source: "Zirakpur 2031 Master Plan report",
+  source_url: "https://www.gmada.in/documents/mp-doc-zirakpur-2031-report",
+  limitation: "Historical peak-hour counts and volume/capacity ratios are reported in the source, but numeric values have not been verified or digitized for this prototype. They are not current Chandigarh traffic observations.",
+};
 let mapInstance;
 let roadLayer;
 let allRoads = {};
@@ -293,6 +302,7 @@ simulationButton.addEventListener("click", async () => {
             weekday: now.getDay(),
             weather: currentWeather || { status: "not_loaded" },
             signal_timing: { status: "not_available" },
+            traffic_prior: historicalTrafficPrior,
           },
           device_location: currentLocation,
         },

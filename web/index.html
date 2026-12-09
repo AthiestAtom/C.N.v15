@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CITYNEXUS Chandigarh v15</title>
-    <link rel="stylesheet" href="./styles.css?v=20261204-hiddenfix1" />
+    <link rel="stylesheet" href="./styles.css?v=20261209-frontendfix2" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   </head>
   <body>
@@ -27,6 +27,20 @@
         <span><i class="legend-swatch closed"></i> closed road</span>
       </div>
       <p id="map-live-status">Map tracking is off.</p>
+      <section class="source-note" aria-labelledby="historical-traffic-heading">
+        <h2 id="historical-traffic-heading">Historical traffic reference</h2>
+        <p>
+          Punjab PWD conducts traffic censuses on plan and other district roads.
+          The <a href="https://www.gmada.in/documents/mp-doc-zirakpur-2031-report" target="_blank" rel="noopener noreferrer">Zirakpur 2031 Master Plan report</a>
+          includes historical peak-hour counts and volume/capacity ratios at Patiala Chowk.
+        </p>
+        <p>
+          This is a location-specific historical reference, not a live feed or current Chandigarh measurement.
+          Its numeric table has not been verified and digitized in this prototype, so the simulation records the source
+          as provenance only and does not apply its values as traffic estimates.
+          <a href="https://pwssb.punjab.gov.in/wp-content/uploads/2018/03/M4.pdf" target="_blank" rel="noopener noreferrer">Punjab PWD traffic-census information</a>.
+        </p>
+      </section>
       <h2>Simulation request</h2>
       <p>Enter your Render API key at runtime. It is not stored in this page.</p>
       <label>API key <input id="api-key" type="password" autocomplete="off" /></label>
@@ -63,7 +77,7 @@
     </main>
     <script src="./config.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="./app.js?v=20261209-mapfix1"></script>
+    <script src="./app.js?v=20261209-frontendfix2"></script>
   </body>
 </html>
 
